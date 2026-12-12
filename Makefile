@@ -1,4 +1,4 @@
-# CloseProof. Phase 1 targets. Everything also runs as plain Python, so
+# CloseProof. Everything also runs as plain Python, so
 # `make` is a convenience and never a requirement.
 
 PY ?= python
@@ -9,7 +9,7 @@ DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
 BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all run eval eval-hard trapset test clean
+.PHONY: help install data data-all run eval eval-hard trapset baselines tamper test clean
 
 help:
 	@echo "make install                      install dependencies"
@@ -19,6 +19,8 @@ help:
 	@echo "make run BATCH=data/seed_100      reconcile one batch"
 	@echo "make eval                         score seeds 100-104 against the answer keys"
 	@echo "make trapset                      score the decoys on their own"
+	@echo "make baselines                    the five-system table, same data"
+	@echo "make tamper                       what the verifier catches when files change"
 	@echo "make eval-hard                    the same, on hard difficulty"
 	@echo "make test                         run the test suite"
 	@echo "make clean                        remove generated data and outputs"
@@ -50,6 +52,12 @@ eval-hard:
 
 trapset:
 	$(PY) -m eval.trapset
+
+baselines:
+	$(PY) -m eval.baselines --n $(N) --difficulty $(DIFFICULTY)
+
+tamper:
+	$(PY) -m eval.tamper --n $(N)
 
 test:
 	$(PY) -m pytest

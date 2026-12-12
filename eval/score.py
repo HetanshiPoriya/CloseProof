@@ -22,7 +22,7 @@ from generator import GENERATOR_VERSION
 from generator.chaos import REASON_CODES
 from generator.config import GenConfig
 from generator.generate import generate
-from run import reconcile
+from run import FULL, Setup, reconcile
 
 from .truth import Truth, fact_ids_for
 
@@ -54,6 +54,7 @@ class SeedScore:
     difficulty: str
     records: int
     seconds: float
+    system: str = SYSTEM
     links: dict[str, LinkScore] = field(default_factory=dict)
     by_tier: dict[str, int] = field(default_factory=dict)
     traps: int = 0
@@ -61,6 +62,7 @@ class SeedScore:
     unknowns: list[dict] = field(default_factory=list)
     exceptions: int = 0
     rejected: int = 0
+    refused_explanations: int = 0
     diagnosis: dict[str, dict] = field(default_factory=dict)
     money: dict[str, int] = field(default_factory=dict)
     audit_chain_intact: bool = True
@@ -102,11 +104,15 @@ class SeedScore:
         return data
 
 
-def score_batch(batch_dir: str | Path, out_dir: str | Path | None = None) -> SeedScore:
+def score_batch(
+    batch_dir: str | Path,
+    out_dir: str | Path | None = None,
+    setup: Setup = FULL,
+) -> SeedScore:
     """Reconcile a batch and score the result against its answer key."""
     batch = Path(batch_dir)
     truth = Truth.load(batch)
-    report, store, queue, _journal = reconcile(batch, out_dir=out_dir)
+    report, store, queue, _journal = reconcile(batch, out_dir=out_dir, setup=setup)
     matches = store.matches()
     key = json.loads((batch / "answer_key.json").read_text(encoding="utf-8"))
 
@@ -119,6 +125,10 @@ def score_batch(batch_dir: str | Path, out_dir: str | Path | None = None) -> See
         rejected=report.rejected,
         audit_chain_intact=report.audit_chain_intact,
         out_dir=getattr(report, "out_dir", ""),
+        system=setup.name,
+        refused_explanations=int(
+            (report.detective or {}).get("diagnoses_refused", 0)
+        ),
     )
     score.by_tier = dict(report.matches_by_tier)
     certificates = {c["cert_id"]: c for c in store.certificates(verdict="ACCEPTED")}

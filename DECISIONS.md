@@ -233,3 +233,37 @@ One line per design choice, and why. Also our interview notes.
   explanation the verifier turns down leaves the gap unexplained, with
   the check that failed written into the exception - which is the whole
   point of putting the detective behind the same gate.
+
+## Phase 5: baselines and the full evaluation
+
+- **Every system is the same code with switches, not a rewrite.**
+  `run.Setup` chooses which tiers run, whether the gap detective runs and
+  whether the verifier runs at all. A baseline written separately would
+  be a strawman: it would differ in a hundred small ways and the
+  comparison would prove nothing.
+- **The LLM-only row is empty on purpose.** There is no API key in this
+  environment, so `eval/llm_only.py` exists, takes the same files and the
+  same date windows at temperature zero, and the table prints "not run"
+  with what to set to run it. Filling that row with a plausible number
+  would be the one thing this project is arguing against.
+- **The small-LLM row has to be identical, and a test says so.** A model
+  only ever supplies wording, so `closeproof_llm_words` must produce the
+  same match rate, the same paise and the same reason codes as
+  `closeproof`. The row is in the table because *identical* is the
+  result. If it ever differs, a model has reached the money.
+- **Switching the verifier off changes no score on our data, and we
+  report that.** The tiers do not propose wrong matches, so there is
+  nothing for the gate to catch, and claiming otherwise would need data
+  built to flatter it. What the gate is for is a different question - is
+  this certificate *still* true? - so `eval/tamper.py` measures that
+  instead: the files are edited after the facts are loaded, and the gate
+  refuses 567 of 1,042 certificates it can no longer re-add. That is the
+  honest demonstration, and it is in CI.
+- **A baseline that matches less must not be shown as worse at
+  everything.** Each row carries reasons named and wrongly named beside
+  the match rate, because `rules_only` is not a bad system - it is a
+  system that answers less often, and the table should show exactly that:
+  76.89% against 96.45% on hard, with zero wrong matches in both.
+- **The baselines runner fails the build on a wrong match by
+  CloseProof**, not on a lower match rate. A rate can legitimately fall
+  when the data gets harder. A wrong match cannot legitimately happen.

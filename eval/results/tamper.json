@@ -1,0 +1,33 @@
+{
+  "batch": "data\\seed_100_medium_500",
+  "results": [
+    {
+      "kind": "a fee column corrected after the fact",
+      "rows_changed": 10,
+      "certificates": 1042,
+      "refused": 12,
+      "by_check": {
+        "1_facts_unchanged": 12
+      }
+    },
+    {
+      "kind": "an order re-exported at a different total",
+      "rows_changed": 10,
+      "certificates": 1042,
+      "refused": 10,
+      "by_check": {
+        "1_facts_unchanged": 10
+      }
+    },
+    {
+      "kind": "the first rows of the settlement report lost",
+      "rows_changed": 10,
+      "certificates": 1042,
+      "refused": 545,
+      "by_check": {
+        "1_facts_exist": 10,
+        "1_facts_unchanged": 535
+      }
+    }
+  ]
+}

@@ -13,13 +13,14 @@ from __future__ import annotations
 
 import argparse
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from common.bankcal import BankCalendar
 from common.money import rupees
 from checks import check_fees
 from common.rate_card import RateCard
-from detective import Detective
+from detective import Detective, DetectiveResult
 from detective.llm import LLM
 from ingest import load_batch
 from match.certificate import CertIds
@@ -29,6 +30,33 @@ from match.tier2_rules import load_rules
 from outputs import build_exceptions, build_report, draft_entries, write_outputs
 from store import open_store
 from verifier import Verifier
+from verifier.verify import Verdict
+
+
+@dataclass(frozen=True)
+class Setup:
+    """Which parts of CloseProof to run.
+
+    The default is CloseProof. The other setups exist so phase 5 can put
+    a number on what each part is worth, and `verify=False` is the one
+    that matters most: with the gate off, the same proposals produce
+    wrong matches, and the evaluation says how many.
+    """
+
+    name: str = "closeproof"
+    tiers: tuple[str, ...] = ("tier1", "tier2", "tier3")
+    detective: bool = True
+    verify: bool = True
+    # An LLM adapter to use instead of the one the environment asks for.
+    # Only ever supplies wording; see detective/llm.py.
+    llm: object | None = None
+
+    @property
+    def label(self) -> str:
+        return self.name.replace("_", " ")
+
+
+FULL = Setup()
 
 
 def reconcile(
@@ -37,6 +65,7 @@ def reconcile(
     out_dir: str | Path | None = None,
     rules_path: str | Path | None = None,
     rate_card_path: str | Path | None = None,
+    setup: Setup = FULL,
 ):
     """Reconcile one batch. Returns (report, store, queue, journal)."""
     batch = Path(batch_dir)
@@ -66,7 +95,9 @@ def reconcile(
         ]
     )
     index = FactIndex.build(store)
-    result = MatchEngine(index, rules=rules, cal=BankCalendar.load()).run()
+    result = MatchEngine(
+        index, rules=rules, cal=BankCalendar.load(), tiers=setup.tiers
+    ).run()
 
     # 3. the verifier gate
     card = RateCard.load(rate_card_path) if rate_card_path else RateCard.load()
@@ -83,7 +114,9 @@ def reconcile(
         """Put proposals through the gate, recording every decision."""
         taken = []
         for proposal in proposals:
-            verdict = verifier.verify(proposal)
+            verdict = (
+                verifier.verify(proposal) if setup.verify else _unchecked(proposal)
+            )
             certificates.append(
                 {
                     "cert_id": proposal.cert_id,
@@ -143,9 +176,14 @@ def reconcile(
         store,
         ids=CertIds("DIAG"),
         cal=BankCalendar.load(),
-        llm=LLM.from_env(Path(out_dir) / "llm_cache.json" if out_dir else None),
+        llm=setup.llm
+        or LLM.from_env(Path(out_dir) / "llm_cache.json" if out_dir else None),
     )
-    diagnosed = detective.run(list(accepted), result.leftovers)
+    diagnosed = (
+        detective.run(list(accepted), result.leftovers)
+        if setup.detective
+        else DetectiveResult()
+    )
     rescued = verify_all(diagnosed.rescues)
     proved = {p.cert_id for p in verify_all(diagnosed.proposals)}
     diagnosed.stats["rescues_accepted"] = len(rescued)
@@ -239,7 +277,17 @@ def reconcile(
     )
 
     # 6. draft journal entries
-    journal = draft_entries(store, accepted)
+    unbalanced: list[dict] = []
+    journal = draft_entries(
+        store, accepted, strict=setup.verify, dropped=unbalanced
+    )
+    if unbalanced:
+        store.audit(
+            "outputs",
+            "dropped_unbalanced_drafts",
+            run_id,
+            {"count": len(unbalanced), "entries": unbalanced},
+        )
 
     # 7. the report
     seconds = time.perf_counter() - started
@@ -257,6 +305,8 @@ def reconcile(
         fees=fees,
         detective=diagnosed,
         proposed=len(certificates),
+        setup=setup.name,
+        unbalanced_drafts=len(unbalanced),
     )
     out = Path(out_dir) if out_dir else Path("out") / batch.name
     write_outputs(
@@ -270,6 +320,16 @@ def reconcile(
     report.out_dir = str(out)
     store.finish_run(run_id, report.to_json())
     return report, store, queue, journal
+
+
+def _unchecked(proposal) -> Verdict:
+    """What "no verifier" means: accept the claim as it stands.
+
+    Nothing is looked up, nothing is added up, and the sums are left at
+    zero rather than quietly filled in - a run without the gate must not
+    be able to show the numbers a gate would have produced.
+    """
+    return Verdict(proposal.cert_id, True, None, "accepted with no checks at all")
 
 
 def _print(report, out_dir: Path) -> None:

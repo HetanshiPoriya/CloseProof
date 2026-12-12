@@ -42,22 +42,35 @@ class MatchEngine:
         index: FactIndex,
         rules: list[Rule] | None = None,
         cal: BankCalendar | None = None,
+        tiers: tuple[str, ...] = ("tier1", "tier2", "tier3"),
     ) -> None:
         self.index = index
         self.rules = rules if rules is not None else tier2_rules.load_rules()
         self.cal = cal or BankCalendar.load()
+        # Which tiers to run. A run of CloseProof uses all three; the
+        # baselines in phase 5 switch them off one at a time, which is the
+        # only way to show what each one is worth.
+        self.tiers = tiers
         self.ids = CertIds()
 
     def run(self) -> MatchResult:
         index = self.index
-        first = tier1_keys.run(index, self.ids)
-        second = tier2_rules.run(index, self.ids, first, self.rules, self.cal)
-
+        empty = TierOutput()
         done = TierOutput()
+
+        first = tier1_keys.run(index, self.ids) if "tier1" in self.tiers else empty
         done.extend(first)
+
+        second = (
+            tier2_rules.run(index, self.ids, first, self.rules, self.cal)
+            if "tier2" in self.tiers
+            else empty
+        )
         done.extend(second)
 
-        third = tier3_subset.run(index, self.ids, done)
+        third = (
+            tier3_subset.run(index, self.ids, done) if "tier3" in self.tiers else empty
+        )
         done.extend(third)
 
         leftovers = [

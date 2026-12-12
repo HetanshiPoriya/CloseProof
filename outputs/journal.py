@@ -75,8 +75,17 @@ class JournalEntry:
         }
 
 
-def draft_entries(store, accepted: list) -> list[JournalEntry]:
-    """One entry per certified settlement to bank credit match."""
+def draft_entries(
+    store, accepted: list, strict: bool = True, dropped: list | None = None
+) -> list[JournalEntry]:
+    """One entry per certified settlement to bank credit match.
+
+    `strict` is how it should always run: an entry that does not balance
+    is a bug and stops the run. The phase 5 baseline that switches the
+    verifier off runs with `strict=False`, because without the gate the
+    matches it drafts from really do not balance - which is the finding,
+    and it belongs in the report rather than in a traceback.
+    """
     entries: list[JournalEntry] = []
     facts = {f.fact_id: f for f in store.facts()}
 
@@ -131,6 +140,13 @@ def draft_entries(store, accepted: list) -> list[JournalEntry]:
             cert_id=proposal.cert_id,
             lines=lines,
         )
-        entry.check()
+        try:
+            entry.check()
+        except JournalError:
+            if strict:
+                raise
+            if dropped is not None:
+                dropped.append(entry.to_json())
+            continue
         entries.append(entry)
     return entries

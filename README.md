@@ -9,7 +9,7 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 4 of 7, and submittable
+## Status: phase 5 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
@@ -17,8 +17,8 @@ The design document is in [CloseProof design document.md](CloseProof%20design%20
 | 2 | Fact store, Tiers 1-2, verifier, scoring | **done** |
 | 3 | Tier 3 subset-sum and the trap set | **done** |
 | 4 | Gap detective | **done** |
-| 5 | Baselines and full evaluation | next |
-| 6 | Rule learner | |
+| 5 | Baselines and full evaluation | **done** |
+| 6 | Rule learner | next |
 | 7 | Dashboard, Q&A, README and video | |
 
 The design document calls the project submittable after phase 2, and it
@@ -34,11 +34,14 @@ make data SEED=100 N=500            # make a planted batch
 make run BATCH=data/seed_100        # reconcile it
 make eval                           # score seeds 100-104 against the answer keys
 make trapset                        # score the decoys on their own
-make test                           # 220 tests
+make baselines                      # the same data, every system, one table
+make tamper                         # what the verifier catches when a file changes
+make test                           # 230 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
-`python -m run`, `python -m eval.score`, `python -m pytest`.
+`python -m run`, `python -m eval.score`, `python -m eval.baselines`,
+`python -m eval.tamper`, `python -m pytest`.
 
 ## Results
 
@@ -93,6 +96,69 @@ Phase 3 reported 92.89% on medium with 29 unknowns. What closed the
 difference was not a looser match: it was explaining the gap. A
 settlement a paisa away from its credit is now matched **with the paisa
 declared**, which is the only residual the verifier allows.
+
+## Every system, on the same data
+
+```bash
+make baselines                 # or: python -m eval.baselines --difficulty hard
+```
+
+Hard difficulty, 500 records, seeds 100-104. Each system reconciles the
+same batches and is scored by the same scorer.
+
+| System | Match rate | Wrong matches | Reasons named | Unknowns |
+| --- | --- | --- | --- | --- |
+| `rules_only` - keys and rules, nothing else | 76.89% | **0** | 97 / 289 | 63 |
+| `no_detective` - the three tiers, gaps left open | 89.33% | **0** | 97 / 289 | 44 |
+| `no_verifier` - the same proposals, nothing checking them | 96.45% | **0** | 275 / 289 | 28 |
+| `llm_only` - a model matches the credits | not run | - | - | - |
+| `closeproof_llm_words` - CloseProof, wording from a model | 96.45% | **0** | 275 / 289 | 28 |
+| **`closeproof`** | **96.45%** | **0** | **275 / 289** | **28** |
+
+Three things in that table are worth more than the headline:
+
+**`llm_only` is not run, and is not a number.** The runner is in
+[eval/llm_only.py](eval/llm_only.py) and takes the same files, the same
+date windows and temperature zero. It needs a provider, and this
+environment has no API key, so the row says "not run" rather than a
+figure nobody can reproduce. Run it with `CLOSEPROOF_LLM=anthropic` and
+an `ANTHROPIC_API_KEY` set.
+
+**`closeproof_llm_words` is identical, line for line, and that is the
+result.** A model wrote the sentences a person reads; it changed no match,
+no paisa and no reason code, because it is only ever given a sentence
+template to improve and never a number. A test asserts the two rows
+agree, so if a model ever reaches the money, the build fails.
+
+**`no_verifier` scores the same as `closeproof`, and we are reporting
+that.** On planted data the tiers never propose a wrong match, so there
+is nothing for the gate to catch. That is an honest result and it is not
+what the gate is for:
+
+```bash
+make tamper
+```
+
+500 records, 1,042 certificates, ten rows edited each time:
+
+| A file changes after the facts were loaded | Certificates refused |
+| --- | --- |
+| a fee column corrected after the fact | 12 |
+| an order re-exported at a different total | 10 |
+| the first rows of the settlement report lost | 545 |
+
+The verifier re-reads the source files and re-adds every sum itself, so a
+certificate that was true when it was written is refused once the row
+behind it has changed. With the gate off, all 567 are published as
+proved. (Losing rows moves every row number after them, which is why
+that last number is large: a row's identity includes where it came
+from.)
+
+Beyond that, [tests/test_verifier_attacks.py](tests/test_verifier_attacks.py)
+builds thousands of tampered certificates with Hypothesis - flipped
+signs, swapped fields, dropped terms, moved targets - and holds the gate
+to one property: **a certificate is accepted if and only if its terms
+really add up to its target.**
 
 ## What a run does
 
@@ -361,6 +427,11 @@ detective/        the gap detective
   detective.py    frame, gather, solve, prove
 outputs/          exception queue, journal drafts, run report
 eval/             scoring against the answer key
+  score.py        one system, against the answer keys
+  baselines.py    every system, on the same data, one table
+  llm_only.py     the baseline CloseProof argues against
+  tamper.py       what the gate catches when a file changes
+  trapset.py      the decoys, scored on their own
 run.py            `make run`: the whole pipeline
 generator/
   clean.py        step 1: clean orders, payments, settlements
@@ -376,7 +447,7 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            220 tests, including the invariant, determinism,
+tests/            230 tests, including the invariant, determinism,
                   property-based attacks on the verifier, and both
                   subset-sum backends held to the same answers
 ```
@@ -398,8 +469,12 @@ tests/            220 tests, including the invariant, determinism,
 - The LLM only rewords. It does not read the files, choose a match or
   produce a number, and with no provider configured it is not called at
   all - which is how every number on this page was produced.
-- `make eval` scores one system. The five-system table, including the
-  LLM-only baseline, is phase 5.
+- The `llm_only` row of the baselines table has never been run here: no
+  API key. The runner exists and the row stays empty until someone with
+  a key runs it.
+- With the verifier switched off, our own data produces no wrong match.
+  The gate's value shows up when the files change underneath it, which
+  `make tamper` measures, and in the property-based attacks.
 
 ## Honest reporting
 

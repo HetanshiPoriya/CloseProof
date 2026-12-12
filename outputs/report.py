@@ -37,6 +37,8 @@ class RunReport:
     llm_cost_inr: float = 0.0
     audit_chain_intact: bool = True
     detective: dict = field(default_factory=dict)
+    setup: str = "closeproof"
+    unbalanced_drafts: int = 0
 
     @property
     def records_per_second(self) -> float:
@@ -63,6 +65,8 @@ def build_report(
     fees=None,
     detective=None,
     proposed: int | None = None,
+    setup: str = "closeproof",
+    unbalanced_drafts: int = 0,
 ) -> RunReport:
     by_link: dict[str, int] = {}
     for proposal in accepted:
@@ -113,4 +117,6 @@ def build_report(
         fee_difference_paise=0 if fees is None else fees.difference_paise,
         audit_chain_intact=store.audit_chain_is_intact(),
         detective={} if detective is None else detective.stats,
+        setup=setup,
+        unbalanced_drafts=unbalanced_drafts,
     )

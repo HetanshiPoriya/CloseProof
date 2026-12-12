@@ -31,3 +31,9 @@ jobs:
 
       - name: a small evaluation, which fails the build on any wrong match
         run: python -m eval.score --seeds 100 101 --n 200
+
+      - name: the verifier catches a file that changed under it
+        run: python -m eval.tamper --seed 100 --n 200
+
+      - name: every system on the same data, which fails on a wrong match
+        run: python -m eval.baselines --seeds 100 101 --n 200
