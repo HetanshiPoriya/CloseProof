@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: tests
+        run: python -m pytest
+      - name: the generator still plants every reason code
+        run: |
+          python -m generator.generate --seed 100 --n 500 --out /tmp/batch_a
+          python -m generator.generate --seed 100 --n 500 --out /tmp/batch_b --quiet
+          diff -r /tmp/batch_a /tmp/batch_b

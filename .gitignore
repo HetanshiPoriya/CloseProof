@@ -1,0 +1,17 @@
+# generated data: reproduce it with `make data SEED=...`
+data/
+!data/.gitkeep
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+.DS_Store

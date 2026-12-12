@@ -1,0 +1,131 @@
+# CloseProof rate card.
+#
+# Fee rules with start dates. Never hard-code rates anywhere else.
+# All amounts are integer paise. Percentages are decimal strings so that
+# YAML parsing can never introduce a float rounding error.
+#
+# Rule selection, for a payment on date D:
+#   1. keep rules whose method matches, whose card_type matches (or is "*"),
+#      whose international matches (or is null), and whose band contains the
+#      amount;
+#   2. of those, keep the ones with the latest effective_from <= D;
+#   3. of those, keep the most specific (fewest wildcards);
+#   4. exactly one rule must remain, otherwise the rate card is wrong and
+#      loading raises.
+version: 1
+
+rounding: half_up          # how fee and tax paise are rounded
+
+# GST on the fee. Exemptions are checked before the rule's gst_pct is used.
+gst_exemptions:
+  - id: GST-EXEMPT-DOM-CARD-2K
+    description: >
+      No GST on the gateway fee for domestic card payments of INR 2,000
+      or less.
+    method: card
+    international: false
+    max_amount_paise: 200000
+    effective_from: "2024-01-01"
+
+rules:
+  # --- in force from 2026-01-01 -------------------------------------------
+  - id: RC-UPI-V1
+    method: upi
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "0.00"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-NB-V1
+    method: netbanking
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "1.90"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-WALLET-V1
+    method: wallet
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "2.00"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-CARD-DEBIT-SMALL-V1
+    method: card
+    card_type: debit
+    international: false
+    band: {min_amount_paise: 0, max_amount_paise: 200000}
+    fee_pct: "0.40"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-CARD-DEBIT-LARGE-V1
+    method: card
+    card_type: debit
+    international: false
+    band: {min_amount_paise: 200001, max_amount_paise: null}
+    fee_pct: "0.90"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-CARD-CREDIT-V1
+    method: card
+    card_type: credit
+    international: false
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "2.00"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-CARD-PREPAID-V1
+    method: card
+    card_type: prepaid
+    international: false
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "2.00"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  - id: RC-CARD-INTL-V1
+    method: card
+    card_type: "*"
+    international: true
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "3.00"
+    gst_pct: "18.00"
+    effective_from: "2026-01-01"
+
+  # --- rate change from 2026-11-01 ---------------------------------------
+  # Kept deliberately mid-window so the date-aware fee check has real work.
+  - id: RC-UPI-V2
+    method: upi
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "0.80"
+    gst_pct: "18.00"
+    effective_from: "2026-11-01"
+
+  - id: RC-NB-V2
+    method: netbanking
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "2.00"
+    gst_pct: "18.00"
+    effective_from: "2026-11-01"
+
+  - id: RC-WALLET-V2
+    method: wallet
+    card_type: "*"
+    international: null
+    band: {min_amount_paise: 0, max_amount_paise: null}
+    fee_pct: "1.80"
+    gst_pct: "18.00"
+    effective_from: "2026-11-01"
