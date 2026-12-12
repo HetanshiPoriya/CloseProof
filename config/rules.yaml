@@ -1,0 +1,32 @@
+# Tier 2 rules.
+#
+# Rules are data, not code, so they can be read, reviewed and versioned.
+# The line that does the most work here is `require_unique_candidate`: if
+# two things could fit, the rule does not guess. It passes the case on.
+#
+# CloseProof reads it both ways. A rule fires only when the case has
+# exactly one candidate, *and* that candidate has exactly one case. Two
+# settlements of the same amount cannot quietly take each other's credit.
+version: 1
+
+rules:
+  - id: R-BANK-01
+    link: settlement->bank_credit
+    description: >
+      The credit equals what the settlement formula says, and arrives
+      within three working days of the settlement date.
+    when:
+      amount_equal: true
+      date_window_working_days: [0, 3]
+    require_unique_candidate: true
+
+  - id: R-BANK-02
+    link: settlement->bank_credit
+    description: >
+      Same, but up to five working days, and only when the bank text
+      names Razorpay. For credits whose UTR was cut off or reformatted.
+    when:
+      amount_equal: true
+      date_window_working_days: [0, 5]
+      narration_matches: "RAZORPAY|RZPY|RZP"
+    require_unique_candidate: true
