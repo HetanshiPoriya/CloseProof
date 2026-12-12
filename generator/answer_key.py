@@ -53,6 +53,35 @@ class Reconciled:
         return self.ledger_expected_paise - self.credit_paise
 
 
+def _unreadable_text_that_still_reads(ctx: GenContext) -> set[int]:
+    """Planted NARRATION_GARBLED injections with nothing to find.
+
+    The bank feed garbles the description, but the reference column is a
+    separate field and sometimes still holds the UTR in full. Then the
+    credit links by reference exactly as it would have done, and there is
+    nothing a reconciliation can honestly report.
+    """
+    lines = {
+        line.settlement_id: line for line in ctx.bank if line.settlement_id
+    }
+    cosmetic: set[int] = set()
+    for injection in ctx.injections:
+        if injection.code != "NARRATION_GARBLED":
+            continue
+        line = lines.get(injection.settlement_id)
+        if line is None:
+            continue
+        utr = str(injection.extra.get("utr", ""))
+        if utr and (utr == line.ref_no or utr in line.narration.upper()):
+            cosmetic.add(id(injection))
+            ctx.notes.append(
+                f"{injection.settlement_id}: the bank text is garbled but its "
+                "reference column still carries the UTR, so nothing is "
+                "reportable and the injection is not counted"
+            )
+    return cosmetic
+
+
 def _baseline(ctx: GenContext, settlement_id: str) -> tuple[int, int]:
     fee = tax = 0
     for payment in ctx.attributed_payments(settlement_id):
@@ -119,9 +148,17 @@ def build(ctx: GenContext, unplanted: list[str]) -> dict:
         if row.on_hold:
             held.setdefault(row.settlement_id, []).append(row.entity_id)
 
+    # A garbled description that still carries the UTR in the reference
+    # column is not a problem anybody can see: the line links perfectly.
+    # The answer key must not ask for it to be reported, or the score
+    # would reward inventing problems.
+    cosmetic = _unreadable_text_that_still_reads(ctx)
+
     planted: dict[str, list[dict]] = {}
     counts: dict[str, int] = {code: 0 for code in REASON_CODES}
     for injection in ctx.injections:
+        if id(injection) in cosmetic:
+            continue
         planted.setdefault(injection.settlement_id, []).append(injection.to_json())
         counts[injection.code] = counts.get(injection.code, 0) + 1
 

@@ -46,6 +46,9 @@ class Proposal:
     reasons: list[dict] = field(default_factory=list)
     date_window_days: int = 0
     detail: str = ""
+    # A paisa the terms cannot reach. Only ROUNDING may claim one, and the
+    # verifier checks that claim rather than taking it on trust.
+    residual_paise: int = 0
 
     def to_json(self) -> dict:
         return {
@@ -54,6 +57,7 @@ class Proposal:
             "link": self.link,
             "target": {"fact_id": self.target_fact},
             "terms": [t.to_json() for t in self.terms],
+            "residual_paise": self.residual_paise,
             "reasons": list(self.reasons),
             "proposed_by": self.proposed_by,
             "tier": self.tier,

@@ -36,6 +36,7 @@ class RunReport:
     llm_calls: int = 0
     llm_cost_inr: float = 0.0
     audit_chain_intact: bool = True
+    detective: dict = field(default_factory=dict)
 
     @property
     def records_per_second(self) -> float:
@@ -60,6 +61,8 @@ def build_report(
     journal: list,
     store,
     fees=None,
+    detective=None,
+    proposed: int | None = None,
 ) -> RunReport:
     by_link: dict[str, int] = {}
     for proposal in accepted:
@@ -82,7 +85,9 @@ def build_report(
         bad_rows=ingest_report.bad_rows,
         matches_by_link=dict(sorted(by_link.items())),
         matches_by_tier=dict(sorted(result.by_tier.items())),
-        proposals=len(result.proposals),
+        # every certificate anyone proposed: the tiers' and the
+        # detective's, since both go through the same gate
+        proposals=len(result.proposals) if proposed is None else proposed,
         accepted=len(accepted),
         rejected=len(rejected),
         rejected_detail=[
@@ -107,4 +112,5 @@ def build_report(
         fee_problems=0 if fees is None else len(fees.problems),
         fee_difference_paise=0 if fees is None else fees.difference_paise,
         audit_chain_intact=store.audit_chain_is_intact(),
+        detective={} if detective is None else detective.stats,
     )

@@ -129,6 +129,7 @@ def build_exceptions(
     rejected: list[tuple[object, object]],
     fee_problems: list,
     leftovers: list,
+    diagnoses: list | None = None,
 ) -> ExceptionQueue:
     """Build the queue in a fixed order, so two runs agree."""
     queue = ExceptionQueue()
@@ -141,7 +142,9 @@ def build_exceptions(
         queue.items.append(
             Exception_(
                 exc_id=f"EXC-{counter:04d}",
-                suggested_action=ACTIONS.get(code, ACTIONS["UNEXPLAINED"]),
+                suggested_action=kwargs.pop(
+                    "suggested_action", None
+                ) or ACTIONS.get(code, ACTIONS["UNEXPLAINED"]),
                 **kwargs,
             )
         )
@@ -173,7 +176,20 @@ def build_exceptions(
             link="fee_check",
         )
 
-    # 3. everything the match engine could not close
+    # 3. what the gap detective proved, and what it honestly could not
+    for item in diagnoses or []:
+        add(
+            status=item.status,
+            reason_code=item.reason_code,
+            paise=abs(item.paise),
+            rows=list(item.rows),
+            explanation=item.explanation,
+            suggested_action=item.suggested_action,
+            cert_id=item.cert_id,
+            link=item.link,
+        )
+
+    # 4. everything the match engine could not close
     for left in sorted(leftovers, key=lambda l: (l.link, l.kind, l.rows[0])):
         code, status = LEFTOVER_CODES.get(
             left.kind, (left.reason_code, left.status)

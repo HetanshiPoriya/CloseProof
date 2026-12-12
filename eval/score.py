@@ -26,7 +26,10 @@ from run import reconcile
 
 from .truth import Truth, fact_ids_for
 
-SYSTEM = "closeproof_tier12"
+# The whole system: the three tiers, the verifier and the gap detective.
+# Phase 5 adds the cut-down systems it is compared against, each with its
+# own name here.
+SYSTEM = "closeproof"
 REPORT_SEEDS = (100, 101, 102, 103, 104)
 RESULTS_DIR = Path("eval/results")
 
@@ -238,9 +241,7 @@ def _diagnosis(truth: Truth, raised: list[dict]) -> dict[str, dict]:
     for item in truth.planted:
         code = item["code"]
         out[code]["planted"] += 1
-        wanted: set[str] = set()
-        for row in item["rows"]:
-            wanted |= fact_ids_for(row)
+        wanted = _rows_of(truth, item)
         for exception in raised:
             if exception["exc_id"] in used or exception["reason_code"] != code:
                 continue
@@ -251,10 +252,7 @@ def _diagnosis(truth: Truth, raised: list[dict]) -> dict[str, dict]:
 
     planted_rows: dict[str, set[str]] = {}
     for item in truth.planted:
-        rows: set[str] = set()
-        for row in item["rows"]:
-            rows |= fact_ids_for(row)
-        planted_rows.setdefault(item["code"], set()).update(rows)
+        planted_rows.setdefault(item["code"], set()).update(_rows_of(truth, item))
     for exception in raised:
         code = exception["reason_code"]
         if code not in out or exception["exc_id"] in used:
@@ -262,6 +260,23 @@ def _diagnosis(truth: Truth, raised: list[dict]) -> dict[str, dict]:
         if not (set(exception["rows"]) & planted_rows.get(code, set())):
             out[code]["wrongly_named"] += 1
     return out
+
+
+def _rows_of(truth: Truth, planted: dict) -> set[str]:
+    """Every fact id that would count as naming this planted problem.
+
+    Some problems sit on a row - a refund, a dispute. Others sit on the
+    batch as a whole: a late credit, an unreadable bank description, a
+    paisa of rounding. The answer key names those with the settlement id,
+    and a diagnosis may point at any of that batch's own facts, so those
+    count too. A problem named on a row is never widened like this.
+    """
+    wanted: set[str] = set()
+    for row in planted["rows"]:
+        wanted |= fact_ids_for(row)
+        if row.startswith("setl_"):
+            wanted |= truth.facts_of_settlement.get(row, set())
+    return wanted
 
 
 def _expected_for(truth: Truth, item: dict) -> str:

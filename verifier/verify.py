@@ -34,12 +34,21 @@ from .reasons import CHECKS
 # A rule may ask for a wider window; it can never ask for a narrower one.
 WINDOW_DAYS = {
     "order->payment": 2,
+    # the detective's own link: an order behind a held payment can be
+    # three weeks older than the credit that finally pays it
+    "ledger->bank_credit": 21,
     "payment->settlement_line": 21,   # a held payment is released days later
     "settlement->bank_credit": 7,
 }
 DEFAULT_WINDOW_DAYS = 7
 
 ALLOWED_FIELDS = {"amount", "fee", "tax", "debit", "credit", "net"}
+
+# A rounding difference has no row to point at, so it is the one thing a
+# certificate may claim without a term for it: at most one paisa, and
+# only when ROUNDING is cited as a reason.
+RESIDUAL_CODE = "ROUNDING"
+MAX_RESIDUAL_PAISE = 1
 
 
 @dataclass
@@ -122,6 +131,20 @@ class Verifier:
         certificate at a time; a run never calls it."""
         self._used.clear()
 
+    def check_reason(self, reason: dict) -> str | None:
+        """Check one reason on its own, with no certificate around it.
+
+        A finding - a late date, an unreadable description - moves no
+        money, so there is no sum to prove and nothing to match against.
+        It still has to be true, and this is the same check 5 the
+        certificates go through.
+        """
+        code = str(reason.get("code", ""))
+        check = CHECKS.get(code)
+        if check is None:
+            return f"the verifier cannot check the reason {code}"
+        return check(reason, self._facts, self.rate_card)
+
     def verify(self, proposal) -> Verdict:
         """Accept or reject one proposed certificate."""
         cert = proposal.to_json() if hasattr(proposal, "to_json") else dict(proposal)
@@ -170,10 +193,29 @@ class Verifier:
             if value is None:
                 return Verdict(cert_id, False, "2_sum_is_exact", f"{fact.fact_id} has no field {name}")
             total += sign * value
-        if total != target_paise:
+        residual = int(cert.get("residual_paise") or 0)
+        if residual:
+            codes = {str(r.get("code", "")) for r in cert.get("reasons") or []}
+            if RESIDUAL_CODE not in codes:
+                return Verdict(
+                    cert_id, False, "2_sum_is_exact",
+                    f"a residual of {residual} paise is claimed without citing "
+                    f"{RESIDUAL_CODE}",
+                    sum_paise=total, target_paise=target_paise,
+                )
+            if abs(residual) > MAX_RESIDUAL_PAISE:
+                return Verdict(
+                    cert_id, False, "2_sum_is_exact",
+                    f"a residual of {residual} paise is larger than a rounding "
+                    f"difference of {MAX_RESIDUAL_PAISE} paisa",
+                    sum_paise=total, target_paise=target_paise,
+                )
+        if total + residual != target_paise:
             return Verdict(
                 cert_id, False, "2_sum_is_exact",
-                f"the terms add up to {total} paise but {target_id} is {target_paise}",
+                f"the terms add up to {total} paise but {target_id} is "
+                f"{target_paise}"
+                + (f", even allowing a residual of {residual}" if residual else ""),
                 sum_paise=total, target_paise=target_paise,
             )
 

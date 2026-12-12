@@ -1,0 +1,1104 @@
+{
+  "summary": {
+    "system": "closeproof",
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "size": 500,
+    "difficulty": "hard",
+    "average_match_rate": 96.45,
+    "worst_match_rate": 91.11,
+    "worst_seed": 101,
+    "wrong_matches_total": 0,
+    "average_trap_score": 100.0,
+    "unknowns_total": 28,
+    "rejected_total": 0,
+    "average_records_per_second": 1947.0,
+    "matches_by_tier": {
+      "tier1": 5156,
+      "tier2": 8,
+      "tier3": 28
+    },
+    "audit_chains_intact": true
+  },
+  "seeds": [
+    {
+      "seed": 100,
+      "difficulty": "hard",
+      "records": 1593,
+      "seconds": 1.462,
+      "links": {
+        "order->payment": {
+          "link": "order->payment",
+          "truth": 500,
+          "certified": 494,
+          "correct": 494,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 98.8
+        },
+        "payment->settlement_line": {
+          "link": "payment->settlement_line",
+          "truth": 504,
+          "certified": 504,
+          "correct": 504,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        },
+        "settlement->bank_credit": {
+          "link": "settlement->bank_credit",
+          "truth": 45,
+          "certified": 43,
+          "correct": 43,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 95.56
+        }
+      },
+      "by_tier": {
+        "tier1": 1031,
+        "tier2": 2,
+        "tier3": 5
+      },
+      "traps": 6,
+      "traps_survived": 6,
+      "unknowns": [
+        {
+          "exc_id": "EXC-0061",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "224,455.65",
+          "rows": [
+            "bank:BNK-0013",
+            "recon:pay_0101",
+            "recon:pay_0102",
+            "recon:pay_0103",
+            "recon:pay_0104",
+            "recon:pay_0105",
+            "recon:pay_0106",
+            "recon:pay_0107",
+            "recon:pay_0108",
+            "recon:pay_0109",
+            "recon:pay_0110",
+            "recon:pay_0111",
+            "recon:pay_0112",
+            "recon:pay_0113",
+            "recon:pay_0114",
+            "recon:pay_0115",
+            "recon:pay_0118",
+            "recon:pay_0119",
+            "recon:pay_0121",
+            "recon:pay_0122",
+            "recon:pay_0123",
+            "recon:pay_0124"
+          ],
+          "explanation": "14 lines add up to BNK-0013, but so do 15 others; Tier 3 will not guess",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0062",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "32,086.25",
+          "rows": [
+            "bank:BNK-0014",
+            "recon:pay_0105",
+            "recon:pay_0106",
+            "recon:pay_0108",
+            "recon:pay_0109",
+            "recon:pay_0110",
+            "recon:pay_0112",
+            "recon:pay_0115",
+            "recon:pay_0116",
+            "recon:pay_0117",
+            "recon:pay_0118",
+            "recon:pay_0119",
+            "recon:pay_0120",
+            "recon:pay_0121",
+            "recon:pay_0122",
+            "recon:pay_0123",
+            "recon:pay_0124"
+          ],
+          "explanation": "9 lines add up to BNK-0014, but so do 10 others; Tier 3 will not guess",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0063",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "34,405.00",
+          "rows": [
+            "bank:BNK-0021"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0021 with 52 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        }
+      ],
+      "exceptions": 63,
+      "rejected": 0,
+      "diagnosis": {
+        "CROSS_PERIOD_REFUND": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "FEE_ON_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "PARTIAL_REFUND": {
+          "planted": 2,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "GST_ON_EXEMPT_CARD": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "FEE_RATE_MISMATCH": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "DISPUTE_LOST_DEBIT": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "ON_HOLD_DEFERRED": {
+          "planted": 14,
+          "diagnosed": 14,
+          "wrongly_named": 0
+        },
+        "ADJUSTMENT": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ORPHAN_PAYMENT": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "DUPLICATE_ORDER": {
+          "planted": 2,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "CAPTURE_DIFFERS_FROM_ORDER": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "HOLIDAY_DELAY": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ROUNDING": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "NARRATION_GARBLED": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        }
+      },
+      "money": {
+        "bank_credited_paise": 648042459,
+        "certified_paise": 618947769,
+        "true_gap_paise": 14839305
+      },
+      "audit_chain_intact": true,
+      "out_dir": "out\\eval_seed_100_hard",
+      "system": "closeproof",
+      "match_rate": 95.56,
+      "wrong_matches": 0,
+      "trap_score": 100.0,
+      "records_per_second": 1089.6,
+      "unknown_count": 3
+    },
+    {
+      "seed": 101,
+      "difficulty": "hard",
+      "records": 1593,
+      "seconds": 3.429,
+      "links": {
+        "order->payment": {
+          "link": "order->payment",
+          "truth": 500,
+          "certified": 494,
+          "correct": 494,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 98.8
+        },
+        "payment->settlement_line": {
+          "link": "payment->settlement_line",
+          "truth": 501,
+          "certified": 501,
+          "correct": 501,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        },
+        "settlement->bank_credit": {
+          "link": "settlement->bank_credit",
+          "truth": 45,
+          "certified": 41,
+          "correct": 41,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 91.11
+        }
+      },
+      "by_tier": {
+        "tier1": 1030,
+        "tier2": 1,
+        "tier3": 3
+      },
+      "traps": 6,
+      "traps_survived": 6,
+      "unknowns": [
+        {
+          "exc_id": "EXC-0051",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "204,367.25",
+          "rows": [
+            "bank:BNK-0002"
+          ],
+          "explanation": "no group of the 23 settlement lines near BNK-0002 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0052",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "120,778.41",
+          "rows": [
+            "bank:BNK-0008"
+          ],
+          "explanation": "no group of the 23 settlement lines near BNK-0008 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0053",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "321,313.74",
+          "rows": [
+            "bank:BNK-0009"
+          ],
+          "explanation": "no group of the 23 settlement lines near BNK-0009 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0054",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "75,665.15",
+          "rows": [
+            "bank:BNK-0033",
+            "recon:dspt_0003",
+            "recon:pay_0256",
+            "recon:pay_0257",
+            "recon:pay_0258",
+            "recon:pay_0259",
+            "recon:pay_0260",
+            "recon:pay_0261",
+            "recon:pay_0262",
+            "recon:pay_0263",
+            "recon:pay_0264",
+            "recon:pay_0265",
+            "recon:pay_0266",
+            "recon:pay_0267",
+            "recon:pay_0268",
+            "recon:pay_0269",
+            "recon:pay_0270",
+            "recon:pay_0272",
+            "recon:pay_0273",
+            "recon:pay_0274",
+            "recon:rfnd_0010"
+          ],
+          "explanation": "14 lines add up to BNK-0033, but so do 14 others; Tier 3 will not guess",
+          "expected": "planted on this settlement: CAPTURE_DIFFERS_FROM_ORDER, CROSS_PERIOD_REFUND, DISPUTE_LOST_DEBIT, GST_ON_EXEMPT_CARD"
+        },
+        {
+          "exc_id": "EXC-0055",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "59,879.00",
+          "rows": [
+            "bank:BNK-0034",
+            "recon:dspt_0004",
+            "recon:pay_0258",
+            "recon:pay_0259",
+            "recon:pay_0262",
+            "recon:pay_0264",
+            "recon:pay_0265",
+            "recon:pay_0267",
+            "recon:pay_0268",
+            "recon:pay_0269",
+            "recon:pay_0270",
+            "recon:pay_0271",
+            "recon:pay_0272",
+            "recon:pay_0273",
+            "recon:pay_0274",
+            "recon:pay_0275",
+            "recon:pay_0276"
+          ],
+          "explanation": "10 lines add up to BNK-0034, but so do 10 others; Tier 3 will not guess",
+          "expected": "planted on this settlement: CAPTURE_DIFFERS_FROM_ORDER, DISPUTE_LOST_DEBIT, GST_ON_EXEMPT_CARD"
+        },
+        {
+          "exc_id": "EXC-0056",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "3,362.00",
+          "rows": [
+            "bank:BNK-0032"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0032 with 37 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0057",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "29,082.00",
+          "rows": [
+            "bank:BNK-0037"
+          ],
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0037 with 24 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        }
+      ],
+      "exceptions": 57,
+      "rejected": 0,
+      "diagnosis": {
+        "CROSS_PERIOD_REFUND": {
+          "planted": 4,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "FEE_ON_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "PARTIAL_REFUND": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "GST_ON_EXEMPT_CARD": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "FEE_RATE_MISMATCH": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "DISPUTE_LOST_DEBIT": {
+          "planted": 6,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ON_HOLD_DEFERRED": {
+          "planted": 10,
+          "diagnosed": 9,
+          "wrongly_named": 0
+        },
+        "ADJUSTMENT": {
+          "planted": 4,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "ORPHAN_PAYMENT": {
+          "planted": 1,
+          "diagnosed": 1,
+          "wrongly_named": 0
+        },
+        "DUPLICATE_ORDER": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "CAPTURE_DIFFERS_FROM_ORDER": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "HOLIDAY_DELAY": {
+          "planted": 1,
+          "diagnosed": 1,
+          "wrongly_named": 0
+        },
+        "ROUNDING": {
+          "planted": 4,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "NARRATION_GARBLED": {
+          "planted": 2,
+          "diagnosed": 1,
+          "wrongly_named": 0
+        }
+      },
+      "money": {
+        "bank_credited_paise": 624885564,
+        "certified_paise": 575572183,
+        "true_gap_paise": 33873470
+      },
+      "audit_chain_intact": true,
+      "out_dir": "out\\eval_seed_101_hard",
+      "system": "closeproof",
+      "match_rate": 91.11,
+      "wrong_matches": 0,
+      "trap_score": 100.0,
+      "records_per_second": 464.6,
+      "unknown_count": 7
+    },
+    {
+      "seed": 102,
+      "difficulty": "hard",
+      "records": 1596,
+      "seconds": 0.395,
+      "links": {
+        "order->payment": {
+          "link": "order->payment",
+          "truth": 500,
+          "certified": 497,
+          "correct": 497,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 99.4
+        },
+        "payment->settlement_line": {
+          "link": "payment->settlement_line",
+          "truth": 505,
+          "certified": 505,
+          "correct": 505,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        },
+        "settlement->bank_credit": {
+          "link": "settlement->bank_credit",
+          "truth": 45,
+          "certified": 45,
+          "correct": 45,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        }
+      },
+      "by_tier": {
+        "tier1": 1034,
+        "tier2": 1,
+        "tier3": 7
+      },
+      "traps": 6,
+      "traps_survived": 6,
+      "unknowns": [
+        {
+          "exc_id": "EXC-0055",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "64,356.11",
+          "rows": [
+            "bank:BNK-0012"
+          ],
+          "explanation": "no group of the 15 settlement lines near BNK-0012 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0056",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "64,787.01",
+          "rows": [
+            "bank:BNK-0015"
+          ],
+          "explanation": "no group of the 22 settlement lines near BNK-0015 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0057",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "140,870.44",
+          "rows": [
+            "bank:BNK-0041"
+          ],
+          "explanation": "no group of the 13 settlement lines near BNK-0041 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0058",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "28,577.00",
+          "rows": [
+            "bank:BNK-0045"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0045 with 32 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0059",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "34,040.00",
+          "rows": [
+            "bank:BNK-0048"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0048 with 45 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        }
+      ],
+      "exceptions": 59,
+      "rejected": 0,
+      "diagnosis": {
+        "CROSS_PERIOD_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "FEE_ON_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "PARTIAL_REFUND": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "GST_ON_EXEMPT_CARD": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "FEE_RATE_MISMATCH": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "DISPUTE_LOST_DEBIT": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "ON_HOLD_DEFERRED": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ADJUSTMENT": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ORPHAN_PAYMENT": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "DUPLICATE_ORDER": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "CAPTURE_DIFFERS_FROM_ORDER": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "HOLIDAY_DELAY": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "ROUNDING": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "NARRATION_GARBLED": {
+          "planted": 2,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        }
+      },
+      "money": {
+        "bank_credited_paise": 561733086,
+        "certified_paise": 555471386,
+        "true_gap_paise": 17526429
+      },
+      "audit_chain_intact": true,
+      "out_dir": "out\\eval_seed_102_hard",
+      "system": "closeproof",
+      "match_rate": 100.0,
+      "wrong_matches": 0,
+      "trap_score": 100.0,
+      "records_per_second": 4040.5,
+      "unknown_count": 5
+    },
+    {
+      "seed": 103,
+      "difficulty": "hard",
+      "records": 1598,
+      "seconds": 2.417,
+      "links": {
+        "order->payment": {
+          "link": "order->payment",
+          "truth": 500,
+          "certified": 495,
+          "correct": 495,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 99.0
+        },
+        "payment->settlement_line": {
+          "link": "payment->settlement_line",
+          "truth": 504,
+          "certified": 504,
+          "correct": 504,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        },
+        "settlement->bank_credit": {
+          "link": "settlement->bank_credit",
+          "truth": 45,
+          "certified": 44,
+          "correct": 44,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 97.78
+        }
+      },
+      "by_tier": {
+        "tier1": 1034,
+        "tier2": 1,
+        "tier3": 6
+      },
+      "traps": 6,
+      "traps_survived": 6,
+      "unknowns": [
+        {
+          "exc_id": "EXC-0057",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "359,030.42",
+          "rows": [
+            "bank:BNK-0035"
+          ],
+          "explanation": "no group of the 10 settlement lines near BNK-0035 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0058",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "79,479.97",
+          "rows": [
+            "bank:BNK-0052"
+          ],
+          "explanation": "no group of the 15 settlement lines near BNK-0052 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0059",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "23,869.00",
+          "rows": [
+            "bank:BNK-0021",
+            "recon:dspt_0004",
+            "recon:pay_0159",
+            "recon:pay_0161",
+            "recon:pay_0163",
+            "recon:pay_0164",
+            "recon:pay_0166",
+            "recon:pay_0201",
+            "recon:pay_0204",
+            "recon:pay_0206",
+            "recon:pay_0207",
+            "recon:pay_0210",
+            "recon:pay_0212",
+            "recon:pay_0213",
+            "recon:pay_0216"
+          ],
+          "explanation": "9 lines add up to BNK-0021, but so do 11 others; Tier 3 will not guess",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0060",
+          "status": "AMBIGUOUS",
+          "reason_code": "AMBIGUOUS",
+          "amount_inr": "24,709.00",
+          "rows": [
+            "bank:BNK-0051",
+            "recon:pay_0423",
+            "recon:pay_0425",
+            "recon:pay_0426",
+            "recon:pay_0430",
+            "recon:pay_0486",
+            "recon:pay_0487",
+            "recon:pay_0488",
+            "recon:pay_0490",
+            "recon:pay_0491",
+            "recon:pay_0493",
+            "recon:pay_0495",
+            "recon:pay_0496",
+            "recon:pay_0497",
+            "recon:pay_0498",
+            "recon:pay_0499"
+          ],
+          "explanation": "9 lines add up to BNK-0051, but so do 8 others; Tier 3 will not guess",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        }
+      ],
+      "exceptions": 60,
+      "rejected": 0,
+      "diagnosis": {
+        "CROSS_PERIOD_REFUND": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "FEE_ON_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "PARTIAL_REFUND": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "GST_ON_EXEMPT_CARD": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "FEE_RATE_MISMATCH": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "DISPUTE_LOST_DEBIT": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "ON_HOLD_DEFERRED": {
+          "planted": 10,
+          "diagnosed": 9,
+          "wrongly_named": 0
+        },
+        "ADJUSTMENT": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ORPHAN_PAYMENT": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "DUPLICATE_ORDER": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "CAPTURE_DIFFERS_FROM_ORDER": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "HOLIDAY_DELAY": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "ROUNDING": {
+          "planted": 3,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "NARRATION_GARBLED": {
+          "planted": 1,
+          "diagnosed": 1,
+          "wrongly_named": 0
+        }
+      },
+      "money": {
+        "bank_credited_paise": 613289002,
+        "certified_paise": 572528160,
+        "true_gap_paise": 10462426
+      },
+      "audit_chain_intact": true,
+      "out_dir": "out\\eval_seed_103_hard",
+      "system": "closeproof",
+      "match_rate": 97.78,
+      "wrong_matches": 0,
+      "trap_score": 100.0,
+      "records_per_second": 661.2,
+      "unknown_count": 4
+    },
+    {
+      "seed": 104,
+      "difficulty": "hard",
+      "records": 1590,
+      "seconds": 0.457,
+      "links": {
+        "order->payment": {
+          "link": "order->payment",
+          "truth": 500,
+          "certified": 494,
+          "correct": 494,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 98.8
+        },
+        "payment->settlement_line": {
+          "link": "payment->settlement_line",
+          "truth": 503,
+          "certified": 503,
+          "correct": 503,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 100.0
+        },
+        "settlement->bank_credit": {
+          "link": "settlement->bank_credit",
+          "truth": 45,
+          "certified": 44,
+          "correct": 44,
+          "wrong": 0,
+          "wrong_detail": [],
+          "match_rate": 97.78
+        }
+      },
+      "by_tier": {
+        "tier1": 1027,
+        "tier2": 3,
+        "tier3": 7
+      },
+      "traps": 6,
+      "traps_survived": 6,
+      "unknowns": [
+        {
+          "exc_id": "EXC-0056",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "1,429.00",
+          "rows": [
+            "bank:BNK-0001"
+          ],
+          "explanation": "no group of the 17 settlement lines near BNK-0001 adds up to it exactly",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0057",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "88,984.80",
+          "rows": [
+            "bank:BNK-0005"
+          ],
+          "explanation": "no group of the 17 settlement lines near BNK-0005 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0058",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "87,005.42",
+          "rows": [
+            "bank:BNK-0015"
+          ],
+          "explanation": "no group of the 17 settlement lines near BNK-0015 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0059",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "30,643.41",
+          "rows": [
+            "bank:BNK-0020"
+          ],
+          "explanation": "no group of the 22 settlement lines near BNK-0020 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0060",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "84,784.41",
+          "rows": [
+            "bank:BNK-0043"
+          ],
+          "explanation": "no group of the 12 settlement lines near BNK-0043 adds up to it exactly",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0061",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_BANK_CREDIT",
+          "amount_inr": "22,175.00",
+          "rows": [
+            "bank:BNK-0044"
+          ],
+          "explanation": "no group of the 12 settlement lines near BNK-0044 adds up to it exactly",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0062",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNMATCHED_SETTLEMENT",
+          "amount_inr": "84,784.42",
+          "rows": [
+            "settlement:setl_0033",
+            "recon:pay_0359",
+            "recon:pay_0360",
+            "recon:pay_0362",
+            "recon:pay_0363",
+            "recon:pay_0364",
+            "recon:pay_0365",
+            "recon:pay_0366",
+            "recon:pay_0367",
+            "recon:pay_0368"
+          ],
+          "explanation": "setl_0033 should have paid 8478442 paise and no bank credit matches it",
+          "expected": "planted on this settlement: NARRATION_GARBLED, ON_HOLD_DEFERRED, ROUNDING"
+        },
+        {
+          "exc_id": "EXC-0063",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "29,898.00",
+          "rows": [
+            "bank:BNK-0023"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0023 with 34 candidate lines",
+          "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0064",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "56,120.19",
+          "rows": [
+            "bank:BNK-0055"
+          ],
+          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0055 with 31 candidate lines",
+          "expected": "no planted problem on these rows"
+        }
+      ],
+      "exceptions": 64,
+      "rejected": 0,
+      "diagnosis": {
+        "CROSS_PERIOD_REFUND": {
+          "planted": 1,
+          "diagnosed": 1,
+          "wrongly_named": 0
+        },
+        "FEE_ON_REFUND": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "PARTIAL_REFUND": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "GST_ON_EXEMPT_CARD": {
+          "planted": 2,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "FEE_RATE_MISMATCH": {
+          "planted": 4,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "DISPUTE_LOST_DEBIT": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "ON_HOLD_DEFERRED": {
+          "planted": 8,
+          "diagnosed": 7,
+          "wrongly_named": 0
+        },
+        "ADJUSTMENT": {
+          "planted": 2,
+          "diagnosed": 2,
+          "wrongly_named": 0
+        },
+        "ORPHAN_PAYMENT": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "DUPLICATE_ORDER": {
+          "planted": 3,
+          "diagnosed": 3,
+          "wrongly_named": 0
+        },
+        "CAPTURE_DIFFERS_FROM_ORDER": {
+          "planted": 6,
+          "diagnosed": 6,
+          "wrongly_named": 0
+        },
+        "HOLIDAY_DELAY": {
+          "planted": 5,
+          "diagnosed": 5,
+          "wrongly_named": 0
+        },
+        "ROUNDING": {
+          "planted": 5,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        },
+        "NARRATION_GARBLED": {
+          "planted": 5,
+          "diagnosed": 4,
+          "wrongly_named": 0
+        }
+      },
+      "money": {
+        "bank_credited_paise": 511281013,
+        "certified_paise": 497452372,
+        "true_gap_paise": 22289106
+      },
+      "audit_chain_intact": true,
+      "out_dir": "out\\eval_seed_104_hard",
+      "system": "closeproof",
+      "match_rate": 97.78,
+      "wrong_matches": 0,
+      "trap_score": 100.0,
+      "records_per_second": 3479.2,
+      "unknown_count": 9
+    }
+  ]
+}

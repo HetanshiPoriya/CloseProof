@@ -197,3 +197,85 @@ def test_no_certificate_can_be_used_twice(index, target):
     assert first.accepted
     assert not second.accepted
     assert second.failed_check == "3_no_double_use"
+
+
+# ------------------------------------------------- attacking the residual
+
+# A residual is the one thing a certificate may claim that no term backs,
+# so it is the one new way to smuggle money past check 2. These are the
+# tests that close it.
+
+
+@pytest.mark.parametrize("residual", [1, -1])
+def test_a_residual_without_a_rounding_reason_is_refused(residual, target):
+    verifier, facts, certs = target
+    cert = copy.deepcopy(certs[0])
+    cert["residual_paise"] = residual
+    cert["reasons"] = []
+    verdict = verifier.verify(cert)
+    assert not verdict.accepted
+    assert verdict.failed_check == "2_sum_is_exact"
+
+
+@pytest.mark.parametrize("residual", [2, -2, 100, -5000])
+def test_a_residual_larger_than_a_paisa_is_refused(residual, target):
+    verifier, facts, certs = target
+    cert = copy.deepcopy(certs[0])
+    cert["residual_paise"] = residual
+    cert["reasons"] = [
+        {"code": "ROUNDING", "rows": [cert["target"]["fact_id"]], "paise": abs(residual)}
+    ]
+    verdict = verifier.verify(cert)
+    assert not verdict.accepted
+    assert verdict.failed_check == "2_sum_is_exact"
+
+
+def test_a_rounding_reason_cannot_excuse_a_sum_that_is_simply_wrong(target):
+    """The residual is allowed; it still has to be the difference."""
+    verifier, facts, certs = target
+    cert = copy.deepcopy(certs[0])
+    cert["terms"].pop()
+    cert["residual_paise"] = 1
+    cert["reasons"] = [
+        {"code": "ROUNDING", "rows": [cert["target"]["fact_id"]], "paise": 1}
+    ]
+    verdict = verifier.verify(cert)
+    assert not verdict.accepted
+    assert verdict.failed_check == "2_sum_is_exact"
+
+
+def test_a_true_sum_is_still_accepted_with_a_residual_of_nothing(target):
+    verifier, facts, certs = target
+    cert = copy.deepcopy(certs[0])
+    cert["residual_paise"] = 0
+    assert verifier.verify(cert).accepted
+
+
+def test_a_reason_that_misstates_its_own_amount_is_refused(target):
+    """Check 5 re-derives the paise from the rows, so a reason cannot
+    quietly carry a number of its own."""
+    verifier, facts, certs = target
+    rows = [
+        fact_id
+        for fact_id, fact in facts.items()
+        if fact.kind == "recon_payment" and fact.field("fee")
+    ]
+    assert rows
+    problem = verifier.check_reason(
+        {"code": "FEE_ON_REFUND", "rows": [rows[0]], "paise": 999_999}
+    )
+    assert problem
+
+
+def test_an_orphan_claim_about_a_payment_that_has_an_order_is_refused(target):
+    verifier, facts, certs = target
+    rows = [
+        fact_id
+        for fact_id, fact in facts.items()
+        if fact.kind == "recon_payment" and fact.key("order_id")
+    ]
+    assert rows
+    problem = verifier.check_reason(
+        {"code": "ORPHAN_PAYMENT", "rows": [rows[0]], "paise": 1}
+    )
+    assert problem and "not an orphan" in problem

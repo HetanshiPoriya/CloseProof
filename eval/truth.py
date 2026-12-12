@@ -44,6 +44,9 @@ class Truth:
     order_of_payment: dict[str, str] = field(default_factory=dict)
     payment_of_recon_row: dict[str, str] = field(default_factory=dict)
     settled_payments: set[str] = field(default_factory=set)
+    # every fact that belongs to a settlement, so a problem the answer key
+    # pins on a batch can be recognised wherever in that batch it is named
+    facts_of_settlement: dict[str, set[str]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, batch_dir: str | Path) -> "Truth":
@@ -88,8 +91,16 @@ class Truth:
                     truth.order_of_payment[f"payment:{row['payment_id']}"] = (
                         f"order:{row['order_id']}"
                     )
+        for bank_id, record in key["bank_credits"].items():
+            truth.facts_of_settlement.setdefault(
+                record["settlement_id"], set()
+            ).add(f"bank:{bank_id}")
         with (batch / "settlement_recon.csv").open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
+                if row["settlement_id"]:
+                    truth.facts_of_settlement.setdefault(
+                        row["settlement_id"], set()
+                    ).add(f"recon:{row['entity_id']}")
                 if row["type"] != "payment" or not row["payment_id"]:
                     continue
                 truth.payment_of_recon_row[f"recon:{row['entity_id']}"] = (

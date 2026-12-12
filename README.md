@@ -9,15 +9,15 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 3 of 7, and submittable
+## Status: phase 4 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
 | 1 | Chaos generator and answer key | **done** |
 | 2 | Fact store, Tiers 1-2, verifier, scoring | **done** |
 | 3 | Tier 3 subset-sum and the trap set | **done** |
-| 4 | Gap detective | next |
-| 5 | Baselines and full evaluation | |
+| 4 | Gap detective | **done** |
+| 5 | Baselines and full evaluation | next |
 | 6 | Rule learner | |
 | 7 | Dashboard, Q&A, README and video | |
 
@@ -34,7 +34,7 @@ make data SEED=100 N=500            # make a planted batch
 make run BATCH=data/seed_100        # reconcile it
 make eval                           # score seeds 100-104 against the answer keys
 make trapset                        # score the decoys on their own
-make test                           # 195 tests
+make test                           # 220 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
@@ -47,25 +47,52 @@ is the second column.
 
 | | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
 | --- | --- | --- | --- | --- | --- |
-| average | 92.89% | **0** | 100% | 29 | 3,129 |
-| worst seed (102) | 88.89% | **0** | 100% | 8 | 3,130 |
-| hard difficulty | 91.11% | **0** | 100% | 31 | 1,379 |
+| average | **100.00%** | **0** | 100% | 12 | 5,316 |
+| worst seed | 100.00% | **0** | 100% | 4 | 4,762 |
+| hard difficulty | 96.45% | **0** | 100% | 28 | 1,829 |
+| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 7,364 |
 | trap set | - | **0** | **100%** | - | - |
 
-Hard difficulty also hides the settlement grouping on 15% of credits, so
-Tier 3 has to rebuild it: 32 of those credits were closed by subset-sum
-across the five seeds, every one of them naming exactly the right rows.
+Every one of the 12 remaining unknowns on medium is a bank credit that
+genuinely is not a Razorpay settlement - the shop's other income, which
+there is no right answer to match. The full list, with what the answer
+key says about each, is in [eval/results/](eval/results/).
 
-Every bank credit left unmatched is a planted one-paisa rounding
-difference that CloseProof refuses to hide, or a credit that genuinely is
-not a Razorpay settlement. Not one of them is a wrong answer dressed up
-as a right one, and the full list is in
-[eval/results/](eval/results/).
+All 14 reason codes are now diagnosed, and on the five reporting seeds at
+500 records every planted problem is named correctly:
 
-So the ceiling for Tiers 1 and 2 is set by the data, not the code: a
-batch with more planted rounding and garbled UTRs scores lower, and
-phase 4's gap detective is what closes those cases, by explaining the
-gap instead of ignoring it.
+| Reason code | Named correctly |
+| --- | --- |
+| `CROSS_PERIOD_REFUND` | 10 / 10 |
+| `FEE_ON_REFUND` | 11 / 11 |
+| `PARTIAL_REFUND` | 8 / 8 |
+| `GST_ON_EXEMPT_CARD` | 10 / 10 |
+| `FEE_RATE_MISMATCH` | 20 / 20 |
+| `DISPUTE_LOST_DEBIT` | 15 / 15 |
+| `ON_HOLD_DEFERRED` | 26 / 26 |
+| `ADJUSTMENT` | 14 / 14 |
+| `ORPHAN_PAYMENT` | 13 / 13 |
+| `DUPLICATE_ORDER` | 16 / 16 |
+| `CAPTURE_DIFFERS_FROM_ORDER` | 11 / 11 |
+| `HOLIDAY_DELAY` | 11 / 11 |
+| `ROUNDING` | 16 / 16 |
+| `NARRATION_GARBLED` | 7 / 7 |
+
+No reason code was ever named wrongly, on either difficulty: a diagnosis
+is either proved or withheld.
+
+Hard difficulty is lower on purpose: it hides the settlement grouping on
+15% of credits, so Tier 3 has to rebuild it by subset-sum, and it refuses
+rather than guess when two groups fit. 28 of those credits were closed
+across the five seeds, every one naming exactly the right rows, and the
+per-code table there reads 275 of 289 with 0 wrongly named - the misses
+all sit inside a batch whose credit could not be matched at all, so
+there was no gap to explain.
+
+Phase 3 reported 92.89% on medium with 29 unknowns. What closed the
+difference was not a looser match: it was explaining the gap. A
+settlement a paisa away from its credit is now matched **with the paisa
+declared**, which is the only residual the verifier allows.
 
 ## What a run does
 
@@ -79,7 +106,13 @@ orders.csv  payments.csv  settlement_recon.csv  bank_statement.csv
   match engine        tier 1 keys and UTRs, tier 2 rules; proposes, never accepts
         |
         v
-  verifier gate       six checks, 274 lines, no AI, its own code path
+  verifier gate       six checks, no AI, its own code path
+        |
+        v
+  gap detective       why the books and the bank differ; proposes, never accepts
+        |
+        v
+  verifier gate       the same gate, on the detective's certificates
         |
         +--> certified matches, each with a certificate
         +--> diagnosed exceptions, with the paise and what to do
@@ -148,22 +181,56 @@ that refused everything would score 100% on refusals and be useless.
 Terms carry no amounts. They name a field of a row and a sign, and the
 verifier looks up every number itself.
 
-### What phase 2 can already diagnose
+### The gap detective
 
-Five of the 14 reason codes, from keys and the rate card alone, with no
-AI and no guessing:
+A certified match says the money arrived. It does not say why the shop
+expected more. The detective answers that, in four steps:
 
-| Reason code | Proved by |
-| --- | --- |
-| `ORPHAN_PAYMENT` | a payment with no order row |
-| `DUPLICATE_ORDER` | two orders, one receipt, one payment |
-| `CAPTURE_DIFFERS_FROM_ORDER` | the order total and the captured amount disagree |
-| `FEE_RATE_MISMATCH` | the fee charged is not the rate card's fee for that date |
-| `GST_ON_EXEMPT_CARD` | GST on a payment the rate card exempts |
+1. **Frame the case.** For one bank credit: what did the books expect?
+   The orders behind the payments in the batch, less the fees and GST
+   deducted. The difference against the credit is the gap.
+2. **Gather candidates.** Eleven small modules, one per reason code, read
+   the rows and offer exact reasons. Every amount comes from a row.
+3. **Solve.** Which candidates add up to the gap, to the paisa - and only
+   if no other set also does. Two stories that both fit exactly make the
+   case ambiguous, and both are shown.
+4. **Prove it.** The explanation goes to the verifier as a certificate
+   like any other, with terms that carry no amounts. A refused
+   explanation is not an explanation: the gap goes back to being an
+   honest unknown, with the check that failed.
 
-The other nine are listed as unexplained with the gap in paise, which is
-exactly what the gap detective takes in phase 4. `make eval` prints the
-per-code table, so nothing is quietly left out.
+The design document asks for the smallest set of reasons. Building it
+showed that "smallest" and "unique" pull against each other - one refund
+can explain the same gap as an adjustment plus a partial refund - and
+uniqueness has to win, because the alternative is guessing. That is
+written up in [DECISIONS.md](DECISIONS.md).
+
+### The one paisa a certificate may not prove
+
+A rounding difference has no row to point at. Rather than widen the
+arithmetic with a tolerance, a certificate may declare a **residual**:
+at most one paisa, only when `ROUNDING` is cited as a reason, and the
+verifier checks the claim rather than taking it. Nothing else in
+CloseProof may ever be off by anything.
+
+That is what turns a batch one paisa short into a certified match with a
+reported rounding exception, and the journal entry gets its own rounding
+line - never a silent adjustment.
+
+### Where the LLM is, and what it may do
+
+`detective/llm.py` is the only place a model is called, and it may do
+exactly one thing: suggest better wording for a reason code, as a
+sentence template with placeholders such as `{amount}` and `{rows}`.
+Every answer is checked before it is used, and a template containing a
+single digit is thrown away. Code fills in every number.
+
+The default provider is `none`: the hand-written templates are used, no
+call is made, and the pipeline has no dependency on a model being
+reachable. Set `CLOSEPROOF_LLM=anthropic` with `ANTHROPIC_API_KEY` to
+turn it on; temperature is zero and answers are cached on disk, so a run
+repeats. Every call is written to the audit log with what was accepted
+and what was rejected and why.
 
 ## The fact store
 
@@ -283,7 +350,15 @@ store/            the fact store: schema and queries
 ingest/           CSV -> validated rows -> facts
 match/            tier1_keys, tier2_rules, tier3_subset, subsetsum, the index
 checks/           the date-aware fee check, over every row
-verifier/         the gate: six checks, and the reason checks
+verifier/         the gate: six checks, and a check per reason code
+detective/        the gap detective
+  case.py         one gap: the books, the bank, the rows in between
+  view.py         the questions a leak module needs to ask the facts
+  leaks/          one file per reason code: exact candidates only
+  solver.py       which candidates add up to the gap, if only one set does
+  wording.py      the sentences, with the numbers left out
+  llm.py          the only place a model is called, and all it may do
+  detective.py    frame, gather, solve, prove
 outputs/          exception queue, journal drafts, run report
 eval/             scoring against the answer key
 run.py            `make run`: the whole pipeline
@@ -301,7 +376,7 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            195 tests, including the invariant, determinism,
+tests/            220 tests, including the invariant, determinism,
                   property-based attacks on the verifier, and both
                   subset-sum backends held to the same answers
 ```
@@ -311,14 +386,18 @@ tests/            195 tests, including the invariant, determinism,
 - A credit whose UTR is unreadable, whose amount is not unique in the
   date window, and whose lines cannot be rebuilt by a unique subset sum
   is left unmatched on purpose.
-- A one-paisa difference is never matched. It is reported instead, which
-  is the behaviour we want and the main reason the match rate is not
-  higher.
-- Nine of the 14 reason codes are not yet diagnosed. They are listed as
-  unexplained with the gap, never guessed at.
-- Partial refunds, disputes and adjustments are proved inside the
-  settlement equation rather than linked one to one, because a partial
-  refund has no equation of its own until the detective supplies one.
+- A one-paisa difference is matched only when it is **declared** as a
+  rounding residual and the pairing is unique in both directions.
+  Everything else in CloseProof is exact to the paisa.
+- A gap that two different sets of reasons explain exactly is reported as
+  ambiguous, with both sets. We would rather hand a person a choice than
+  make it for them.
+- A problem inside a batch whose credit was never matched is not
+  diagnosed: there is no gap to explain until the credit is found. That
+  is where the 14 misses on hard difficulty are.
+- The LLM only rewords. It does not read the files, choose a match or
+  produce a number, and with no provider configured it is not called at
+  all - which is how every number on this page was produced.
 - `make eval` scores one system. The five-system table, including the
   LLM-only baseline, is phase 5.
 

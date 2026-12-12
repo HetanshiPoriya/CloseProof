@@ -170,3 +170,66 @@ One line per design choice, and why. Also our interview notes.
   a cached batch whose version has moved on. Without it, the first
   evaluation after adding loose rows quietly scored stale data and
   reported no Tier 3 work at all.
+
+## Phase 4: the gap detective
+
+- **Uniqueness beats minimality.** The design document asks for the
+  smallest set of reasons that explains a gap. Built that way, the
+  detective guesses: one full refund's kept fee can add up to exactly
+  what an adjustment plus a partial refund add up to, and "fewest" would
+  pick the shorter story with no evidence for it. The solver keeps the
+  design's uniqueness check instead and reports every set that fits
+  exactly, which is the same rule Tier 3 uses. Minimality is still what
+  the search finds first, so a single reason that fits alone reads as
+  simply as intended.
+- **A reason code the verifier cannot check is refused**, so the gate
+  grew a check per code - fourteen of them, each re-deriving the claim
+  from the rows in integer paise, with its own calendar and rate card.
+  `reasons.py` does not import the detective and shares no code with it.
+  A test asserts that every code the detective can name has a check,
+  which is how a new leak module cannot quietly ship unverifiable.
+- **One paisa may be declared rather than proved.** A rounding difference
+  has no row to point at. A tolerance would hide it, and refusing the
+  match loses a credit that is provably right to within a paisa. So a
+  certificate may carry a `residual_paise`: at most one paisa, only when
+  `ROUNDING` is cited, and check 2 verifies the claim rather than taking
+  it. It is the only inexactness anywhere in CloseProof, it is always
+  reported as an exception, and the journal entry gets its own rounding
+  line. This is what took medium difficulty from 92.89% to 100%.
+- **Held money is not this batch's money.** A held payment leaves the
+  batch short, and the design treats that as a gap to explain. Doing it
+  that way makes two batches name the same order - the one that held it
+  and the one that released it - which check 3 refuses, correctly. So the
+  held payment's order is only named by the batch that actually pays it,
+  and both sides of the hold are reported as findings instead: an
+  explanation that moves no money, which goes through check 5 on its own
+  without a sum.
+- **An unmatched credit and an unmatched settlement a paisa apart are
+  paired only if that pairing is unique in both directions.** Nothing in
+  the files links them - the bank text lost the reference and the amount
+  is not exact - so this is the one place a match is made on arithmetic
+  alone. The two-way uniqueness test is what keeps it honest, and the
+  trap set still scores 100%, including the decoy built from two credits
+  one paisa apart.
+- **The LLM writes sentences, never numbers.** It may only return
+  templates with placeholders, and a template is rejected if it contains
+  a single digit, uses an unknown placeholder, or drops the amount. The
+  default provider is `none`: the hand-written templates are used and no
+  call is made, so the pipeline has no dependency on a model being
+  reachable, and the evaluation numbers above were produced with no model
+  in the loop at all. When one is configured, temperature is zero,
+  answers are cached on disk, and every call is audited with what was
+  accepted and what was rejected and why.
+- **The answer key stopped counting a problem nobody could see.** The
+  generator garbles a bank description, but the reference column is a
+  separate field and sometimes still holds the UTR in full - in which
+  case the credit links perfectly and there is nothing to report. Those
+  injections are no longer counted as planted (generator 1.2), because
+  scoring them would reward inventing a problem. Batches asked to show
+  every code keep the reference blank, so the code they exist to
+  demonstrate is really there.
+- **A refused explanation is an honest unknown, not a failed run.** The
+  exit code and the `rejected` column count refused *matches* only. An
+  explanation the verifier turns down leaves the gap unexplained, with
+  the check that failed written into the exception - which is the whole
+  point of putting the detective behind the same gate.

@@ -78,7 +78,7 @@ def test_the_truth_is_read_from_the_answer_key(small_batch):
 
 def test_the_score_serialises_for_the_results_file(scored):
     data = scored.to_json()
-    assert data["system"] == "closeproof_tier12"
+    assert data["system"] == "closeproof"
     assert data["wrong_matches"] == 0
     assert data["links"]["settlement->bank_credit"]["match_rate"] == scored.match_rate
     assert data["unknown_count"] == len(scored.unknowns)

@@ -33,9 +33,21 @@ NOISE_CREDITS = (
 )
 
 
+# A squashed description still contains the UTR, so a reader that takes
+# the punctuation out gets it back and there is nothing to report. The
+# other three styles take it out of the text as written.
+GARBLE_STYLES = ("truncate", "drop_utr", "squash", "split_utr")
+GARBLE_STYLES_THAT_HIDE_THE_UTR = ("truncate", "drop_utr", "split_utr")
+
+
 def _garble(ctx: GenContext, narration: str, utr: str) -> str:
     """Cut the text short or reformat it, the way bank feeds do."""
-    style = ctx.rng.choice(["truncate", "drop_utr", "squash", "split_utr"])
+    styles = (
+        GARBLE_STYLES_THAT_HIDE_THE_UTR
+        if ctx.cfg.ensure_all_codes
+        else GARBLE_STYLES
+    )
+    style = ctx.rng.choice(list(styles))
     if style == "truncate":
         return narration[: ctx.rng.randrange(18, 30)]
     if style == "drop_utr":
@@ -67,7 +79,13 @@ def build(ctx: GenContext) -> None:
         ref_no = settlement.utr
         if tweak.garble:
             narration = _garble(ctx, narration, settlement.utr)
-            if ctx.rng.random() < 0.5:
+            # Half the time the reference column loses the UTR too. When it
+            # does not, the line still links perfectly and the answer key
+            # does not count the garbling as a problem - which is exactly
+            # the case that catches a system that invents one. A batch
+            # asked to show every code keeps the reference blank, so the
+            # code it is there to demonstrate is really there.
+            if ctx.cfg.ensure_all_codes or ctx.rng.random() < 0.5:
                 ref_no = ""
         line = BankLine(
             txn_date=settlement.settled_at,

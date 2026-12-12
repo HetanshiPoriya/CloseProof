@@ -15,10 +15,14 @@ def test_the_run_accepts_everything_the_engine_proposed(run):
 
 
 def test_all_three_links_are_matched(run):
+    """The three matching links, plus the detective's own: a certified
+    explanation of why the books and the bank differ is a certificate like
+    any other, and goes through the same gate."""
     assert set(run.report.matches_by_link) == {
         "order->payment",
         "payment->settlement_line",
         "settlement->bank_credit",
+        "ledger->bank_credit",
     }
     assert all(count > 0 for count in run.report.matches_by_link.values())
 

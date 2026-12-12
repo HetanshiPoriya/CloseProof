@@ -10,8 +10,11 @@ current.
 
   1.0  the 14 reason codes, traps, the checked answer key
   1.1  loose rows: credits whose lines carry no settlement_id (Tier 3)
+  1.2  a garbled bank description whose reference column still carries
+       the UTR is no longer counted as a planted problem: it links
+       perfectly, so there is nothing anybody could honestly report
 """
 
-GENERATOR_VERSION = "1.1"
+GENERATOR_VERSION = "1.2"
 
 __all__ = ["generate", "GENERATOR_VERSION"]

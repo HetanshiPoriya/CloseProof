@@ -2,10 +2,11 @@
 
     make run BATCH=data/seed_100
 
-Six steps, in one direction: load the files into the fact store, match
-what can be matched, verify every proposal, write the exceptions, draft
-the journal entries, and report. Only the verifier can let anything reach
-the outputs.
+Seven steps, in one direction: load the files into the fact store, match
+what can be matched, verify every proposal, send what is left to the gap
+detective, write the exceptions, draft the journal entries, and report.
+Only the verifier can let anything reach the outputs - the detective's
+explanations go through the same gate as the matches.
 """
 
 from __future__ import annotations
@@ -18,7 +19,10 @@ from common.bankcal import BankCalendar
 from common.money import rupees
 from checks import check_fees
 from common.rate_card import RateCard
+from detective import Detective
+from detective.llm import LLM
 from ingest import load_batch
+from match.certificate import CertIds
 from match import MatchEngine
 from match.index import FactIndex
 from match.tier2_rules import load_rules
@@ -75,63 +79,125 @@ def reconcile(
     matches: list[dict] = []
     decisions: list[tuple[str, str, str, dict]] = []
 
-    for proposal in result.proposals:
-        verdict = verifier.verify(proposal)
-        certificates.append(
-            {
-                "cert_id": proposal.cert_id,
-                "claim": proposal.claim,
-                "link": proposal.link,
-                "target_fact": proposal.target_fact,
-                "target_paise": verdict.target_paise,
-                "terms": [t.to_json() for t in proposal.terms],
-                "reasons": proposal.reasons,
-                "proposed_by": proposal.proposed_by,
-                "tier": proposal.tier,
-                "date_window_days": proposal.date_window_days,
-                "verdict": "ACCEPTED" if verdict.accepted else "REJECTED",
-                "failed_check": verdict.failed_check,
-                "detail": verdict.detail or proposal.detail,
-            }
-        )
-        decisions.append(
-            (
-                "verifier",
-                "accepted" if verdict.accepted else "rejected",
-                proposal.cert_id,
+    def verify_all(proposals: list) -> list:
+        """Put proposals through the gate, recording every decision."""
+        taken = []
+        for proposal in proposals:
+            verdict = verifier.verify(proposal)
+            certificates.append(
                 {
+                    "cert_id": proposal.cert_id,
                     "claim": proposal.claim,
                     "link": proposal.link,
-                    "proposed_by": proposal.proposed_by,
-                    "sum_paise": verdict.sum_paise,
+                    "target_fact": proposal.target_fact,
                     "target_paise": verdict.target_paise,
-                    "failed_check": verdict.failed_check,
-                },
-            )
-        )
-        if verdict.accepted:
-            accepted.append(proposal)
-            matches.append(
-                {
-                    "match_id": f"M-{len(matches) + 1:04d}",
-                    "link": proposal.link,
-                    "left_fact": proposal.left_fact,
-                    "right_fact": proposal.right_fact,
-                    "cert_id": proposal.cert_id,
+                    "terms": [t.to_json() for t in proposal.terms],
+                    "reasons": proposal.reasons,
+                    "proposed_by": proposal.proposed_by,
                     "tier": proposal.tier,
+                    "date_window_days": proposal.date_window_days,
+                    "verdict": "ACCEPTED" if verdict.accepted else "REJECTED",
+                    "failed_check": verdict.failed_check,
+                    "detail": verdict.detail or proposal.detail,
                 }
             )
-            fee_findings.extend(
-                (proposal.cert_id, finding) for finding in verdict.fee_findings
+            decisions.append(
+                (
+                    "verifier",
+                    "accepted" if verdict.accepted else "rejected",
+                    proposal.cert_id,
+                    {
+                        "claim": proposal.claim,
+                        "link": proposal.link,
+                        "proposed_by": proposal.proposed_by,
+                        "sum_paise": verdict.sum_paise,
+                        "target_paise": verdict.target_paise,
+                        "failed_check": verdict.failed_check,
+                    },
+                )
             )
-        else:
-            rejected.append((proposal, verdict))
+            if verdict.accepted:
+                taken.append(proposal)
+                accepted.append(proposal)
+                matches.append(
+                    {
+                        "match_id": f"M-{len(matches) + 1:04d}",
+                        "link": proposal.link,
+                        "left_fact": proposal.left_fact,
+                        "right_fact": proposal.right_fact,
+                        "cert_id": proposal.cert_id,
+                        "tier": proposal.tier,
+                    }
+                )
+                fee_findings.extend(
+                    (proposal.cert_id, finding) for finding in verdict.fee_findings
+                )
+            else:
+                rejected.append((proposal, verdict))
+        return taken
+
+    verify_all(result.proposals)
+
+    # 4. the gap detective: why the books and the bank differ, proved
+    detective = Detective(
+        store,
+        ids=CertIds("DIAG"),
+        cal=BankCalendar.load(),
+        llm=LLM.from_env(Path(out_dir) / "llm_cache.json" if out_dir else None),
+    )
+    diagnosed = detective.run(list(accepted), result.leftovers)
+    rescued = verify_all(diagnosed.rescues)
+    proved = {p.cert_id for p in verify_all(diagnosed.proposals)}
+    diagnosed.stats["rescues_accepted"] = len(rescued)
+    diagnosed.stats["diagnoses_certified"] = len(proved)
+    store.audit("detective", "explained_gaps", run_id, diagnosed.stats)
+
+    # A diagnosis the verifier refused is not a diagnosis. The gap goes
+    # back to being an honest unknown, named once, with the check that
+    # failed.
+    refused = {
+        proposal.cert_id: verdict
+        for proposal, verdict in rejected
+        if proposal.proposed_by == "detective"
+    }
+    diagnoses: list = []
+    said: set[str] = set()
+    for item in diagnosed.diagnoses:
+        if item.cert_id and item.cert_id not in proved:
+            if item.cert_id in said:
+                continue
+            said.add(item.cert_id)
+            verdict = refused.get(item.cert_id)
+            item.status = "UNEXPLAINED"
+            item.reason_code = "UNEXPLAINED"
+            item.explanation = (
+                f"{item.explanation} The verifier would not certify this "
+                f"explanation: {getattr(verdict, 'detail', 'no verdict')}"
+            )
+            item.cert_id = None
+        diagnoses.append(item)
+
+    # A finding moves no money, so it has no sum to prove. It still goes
+    # through check 5 on its own before anybody reads it.
+    for finding in diagnosed.findings:
+        problem = verifier.check_reason(
+            {"code": finding.reason_code, "rows": finding.rows, "paise": finding.paise}
+        )
+        if problem:
+            store.audit(
+                "verifier",
+                "refused_finding",
+                finding.reason_code,
+                {"rows": finding.rows, "why": problem},
+            )
+            continue
+        diagnoses.append(finding)
 
     store.add_certificates(certificates)
     store.add_matches(matches)
     store.audit_many(decisions)
 
-    # 4. the date-aware fee check, over every settled payment rather than
+    # 5. the date-aware fee check, over every settled payment rather than
     #    only the ones that ended up in a match, and the exception queue
     fees = check_fees(store, card)
     from_verifier = {finding.fact_id for _cert, finding in fee_findings}
@@ -143,7 +209,22 @@ def reconcile(
         )
     store.audit("fee_check", "checked_fees", str(batch), fees.to_json())
 
-    queue = build_exceptions(rejected, fees.problems, result.leftovers)
+    # A refused match is a failure of the pipeline and the run says so. A
+    # refused explanation is not: the gap simply stays an honest unknown,
+    # which is the whole point of putting the detective behind the gate.
+    refused_matches = [
+        (proposal, verdict)
+        for proposal, verdict in rejected
+        if proposal.proposed_by != "detective"
+    ]
+    diagnosed.stats["diagnoses_refused"] = len(rejected) - len(refused_matches)
+
+    queue = build_exceptions(
+        refused_matches,
+        fees.problems,
+        detective.suppressed(result.leftovers, rescued),
+        diagnoses=diagnoses,
+    )
     store.add_exceptions([item.to_record() for item in queue.items])
     store.audit_many(
         [
@@ -157,10 +238,10 @@ def reconcile(
         ]
     )
 
-    # 5. draft journal entries
+    # 6. draft journal entries
     journal = draft_entries(store, accepted)
 
-    # 6. the report
+    # 7. the report
     seconds = time.perf_counter() - started
     report = build_report(
         run_id=run_id,
@@ -169,11 +250,13 @@ def reconcile(
         ingest_report=ingested,
         result=result,
         accepted=accepted,
-        rejected=rejected,
+        rejected=refused_matches,
         queue=queue,
         journal=journal,
         store=store,
         fees=fees,
+        detective=diagnosed,
+        proposed=len(certificates),
     )
     out = Path(out_dir) if out_dir else Path("out") / batch.name
     write_outputs(

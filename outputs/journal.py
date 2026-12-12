@@ -18,6 +18,7 @@ BANK = "Bank"
 FEES = "Payment gateway fees"
 GST = "GST input tax credit"
 CLEARING = "Razorpay clearing (payments minus refunds)"
+ROUNDING = "Rounding differences"
 
 
 class JournalError(AssertionError):
@@ -113,6 +114,15 @@ def draft_entries(store, accepted: list) -> list[JournalEntry]:
             lines.append(Line(CLEARING, credit_paise=clearing))
         else:
             lines.append(Line(CLEARING, debit_paise=-clearing))
+
+        # A certified paisa of rounding gets its own line, never a
+        # silent tolerance. It is the only residual a certificate may
+        # carry, and the verifier has already checked the claim.
+        residual = int(getattr(proposal, "residual_paise", 0) or 0)
+        if residual > 0:
+            lines.append(Line(ROUNDING, credit_paise=residual))
+        elif residual < 0:
+            lines.append(Line(ROUNDING, debit_paise=-residual))
 
         entry = JournalEntry(
             entry_id=f"JE-{number:04d}",
