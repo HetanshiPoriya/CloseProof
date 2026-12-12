@@ -37,7 +37,7 @@ make test
 CloseProof data  seed=100  difficulty=medium
   written to     data/seed_100
   orders 504  payments 501  recon rows 516  bank lines 60
-  sales INR 6,540,087.34   bank credited INR 6,340,259.80   gap INR 199,827.54
+  sales INR 6,227,915.14   bank credited INR 6,035,385.33   gap INR 192,529.81
   39 planted problems across 45 bank credits, 6 traps
 ```
 

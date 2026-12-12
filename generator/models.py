@@ -141,10 +141,6 @@ class Settlement:
     bank_line_id: str | None = None
     delay_days: int = 0
 
-    @property
-    def index(self) -> int:
-        return int(self.settlement_id.split("_")[-1])
-
 
 # ------------------------------------------------------------- answer key
 

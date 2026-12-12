@@ -75,13 +75,10 @@ def plant_all(ctx: GenContext) -> list[str]:
             if not options:
                 break
             code = ctx.rng.choice(options)
-            if _apply(ctx, chaos_by_code[code], host):
-                used[host.settlement_id].add(code)
-            else:
-                codes_left = [c for c in options if c != code]
-                if not codes_left:
-                    break
-                used[host.settlement_id].add(code)  # do not try it again here
+            _apply(ctx, chaos_by_code[code], host)
+            # Mark it either way: a code that found nothing to break in this
+            # settlement will not find anything on a second try.
+            used[host.settlement_id].add(code)
 
     return unplanted
 

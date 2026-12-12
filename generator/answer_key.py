@@ -23,8 +23,6 @@ from dataclasses import dataclass
 from .chaos import REASON_CODES
 from .context import GenContext
 
-TYPE_ORDER = {"payment": 0, "refund": 1, "adjustment": 2, "transfer": 3}
-
 
 class AnswerKeyError(AssertionError):
     """The planted data does not add up. Never write files in this state."""
