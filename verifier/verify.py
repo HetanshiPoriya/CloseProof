@@ -117,6 +117,11 @@ class Verifier:
 
     # ----------------------------------------------------------------- api
 
+    def reset(self) -> None:
+        """Forget which rows have been used. For tests that verify one
+        certificate at a time; a run never calls it."""
+        self._used.clear()
+
     def verify(self, proposal) -> Verdict:
         """Accept or reject one proposed certificate."""
         cert = proposal.to_json() if hasattr(proposal, "to_json") else dict(proposal)

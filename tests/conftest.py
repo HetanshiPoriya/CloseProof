@@ -65,3 +65,65 @@ def hard_batch(tmp_path_factory) -> Batch:
 @pytest.fixture(scope="session")
 def answer_key(batch: Batch) -> dict:
     return json.loads((batch.out / "answer_key.json").read_text(encoding="utf-8"))
+
+
+# ----------------------------------------------------------- phase 2 fixtures
+
+
+@dataclass
+class Reconciled:
+    """A batch that has been through the whole pipeline."""
+
+    batch: Batch
+    report: object
+    store: object
+    queue: object
+    journal: list
+    out: Path
+
+    @property
+    def matches(self) -> list[dict]:
+        return self.store.matches()
+
+    @property
+    def certificates(self) -> list[dict]:
+        return self.store.certificates()
+
+    def accepted(self, link: str | None = None) -> list[dict]:
+        return [
+            c
+            for c in self.store.certificates(verdict="ACCEPTED")
+            if link is None or c["link"] == link
+        ]
+
+
+def reconcile_batch(batch: Batch, tmp: Path) -> Reconciled:
+    from run import reconcile
+
+    out = tmp / "out"
+    report, store, queue, journal = reconcile(
+        batch.out, db_url=f"sqlite+pysqlite:///{(tmp / 'facts.db').as_posix()}", out_dir=out
+    )
+    return Reconciled(batch=batch, report=report, store=store, queue=queue, journal=journal, out=out)
+
+
+@pytest.fixture(scope="session")
+def small_batch(tmp_path_factory) -> Batch:
+    """A small batch, so the pipeline tests stay quick."""
+    return make_batch(tmp_path_factory.mktemp("small"), seed=5, n_orders=120, days=30)
+
+
+@pytest.fixture(scope="session")
+def run(small_batch: Batch, tmp_path_factory) -> Reconciled:
+    return reconcile_batch(small_batch, tmp_path_factory.mktemp("run"))
+
+
+@pytest.fixture(scope="session")
+def loaded(small_batch: Batch):
+    """Just the fact store, loaded, with no matching done."""
+    from ingest import load_batch
+    from store import open_store
+
+    store = open_store("sqlite+pysqlite:///:memory:", fresh=True)
+    load_batch(store, small_batch.out)
+    return store
