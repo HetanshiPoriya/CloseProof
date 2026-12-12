@@ -2,6 +2,10 @@
 data/
 !data/.gitkeep
 
+# run outputs and the fact store itself: reproduce them with `make run`
+out/
+*.db
+
 __pycache__/
 *.py[cod]
 .pytest_cache/

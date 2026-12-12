@@ -62,7 +62,7 @@ class MatchEngine:
             for left in done.leftovers
             if not self._settled_later(left, done)
         ]
-        leftovers.extend(self._still_open(done))
+        leftovers.extend(self._still_open(done, leftovers))
 
         return MatchResult(
             proposals=done.proposals,
@@ -89,12 +89,17 @@ class MatchEngine:
                 return True
         return False
 
-    def _still_open(self, done: TierOutput) -> list[Leftover]:
+    def _still_open(self, done: TierOutput, already: list[Leftover]) -> list[Leftover]:
+        """Whatever no tier closed and no earlier leftover already named.
+
+        One broken settlement should produce one exception, not three.
+        """
         out: list[Leftover] = []
         index = self.index
+        named = {row for left in already for row in left.rows}
 
         for credit in index.bank_credits:
-            if credit.fact_id in done.matched_bank_credits:
+            if credit.fact_id in done.matched_bank_credits or credit.fact_id in named:
                 continue
             out.append(
                 Leftover(
@@ -112,6 +117,10 @@ class MatchEngine:
 
         for group in index.settlement_list:
             if group.settlement_id in done.matched_settlements:
+                continue
+            if group.subject in named or any(
+                row.fact_id in named for row in group.paying_rows
+            ):
                 continue
             if not group.paying_rows:
                 out.append(
@@ -144,7 +153,7 @@ class MatchEngine:
 
         for payment_id in sorted(index.payments):
             payment = index.payments[payment_id]
-            if payment.key("order_id"):
+            if payment.key("order_id") or payment.fact_id in named:
                 continue
             out.append(
                 Leftover(

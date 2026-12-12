@@ -7,16 +7,20 @@ N ?= 500
 DAYS ?= 45
 DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
+BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all test lint clean
+.PHONY: help install data data-all run eval eval-hard test clean
 
 help:
 	@echo "make install                      install dependencies"
 	@echo "make data SEED=100 N=500          make one planted batch"
 	@echo "make data DIFFICULTY=hard         three overlapping problems per break"
 	@echo "make data-all                     seeds 100-104, all difficulties"
+	@echo "make run BATCH=data/seed_100      reconcile one batch"
+	@echo "make eval                         score seeds 100-104 against the answer keys"
+	@echo "make eval-hard                    the same, on hard difficulty"
 	@echo "make test                         run the test suite"
-	@echo "make clean                        remove generated data"
+	@echo "make clean                        remove generated data and outputs"
 
 install:
 	$(PY) -m pip install -e ".[dev]"
@@ -34,8 +38,17 @@ data-all:
 		done; \
 	done
 
+run:
+	$(PY) -m run --batch $(BATCH)
+
+eval:
+	$(PY) -m eval.score --n $(N) --difficulty $(DIFFICULTY)
+
+eval-hard:
+	$(PY) -m eval.score --n $(N) --difficulty hard
+
 test:
 	$(PY) -m pytest
 
 clean:
-	rm -rf data/seed_* .pytest_cache
+	rm -rf data/seed_* out .pytest_cache closeproof.db

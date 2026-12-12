@@ -147,8 +147,14 @@ class FactStore:
     # ---------------------------------------------------------- certificates
 
     def add_certificate(self, record: dict) -> None:
+        self.add_certificates([record])
+
+    def add_certificates(self, records: Iterable[dict]) -> None:
+        records = list(records)
+        if not records:
+            return
         with self.engine.begin() as conn:
-            conn.execute(insert(TABLES["certificates"]), [record])
+            conn.execute(insert(TABLES["certificates"]), records)
 
     def certificates(self, verdict: str | None = None) -> list[dict]:
         table = TABLES["certificates"]
@@ -167,8 +173,14 @@ class FactStore:
     # --------------------------------------------------------------- matches
 
     def add_match(self, record: dict) -> None:
+        self.add_matches([record])
+
+    def add_matches(self, records: Iterable[dict]) -> None:
+        records = list(records)
+        if not records:
+            return
         with self.engine.begin() as conn:
-            conn.execute(insert(TABLES["matches"]), [record])
+            conn.execute(insert(TABLES["matches"]), records)
 
     def matches(self, link: str | None = None) -> list[dict]:
         table = TABLES["matches"]
@@ -181,8 +193,14 @@ class FactStore:
     # ------------------------------------------------------------ exceptions
 
     def add_exception(self, record: dict) -> None:
+        self.add_exceptions([record])
+
+    def add_exceptions(self, records: Iterable[dict]) -> None:
+        records = list(records)
+        if not records:
+            return
         with self.engine.begin() as conn:
-            conn.execute(insert(TABLES["exceptions"]), [record])
+            conn.execute(insert(TABLES["exceptions"]), records)
 
     def exceptions(self) -> list[dict]:
         table = TABLES["exceptions"]
@@ -249,6 +267,55 @@ class FactStore:
                 ],
             )
         return entry_hash
+
+    def audit_many(self, entries: Iterable[tuple[str, str, str, dict]]) -> int:
+        """Append many entries in one transaction, chaining each to the last.
+
+        One decision is still one entry: this only saves a round trip per
+        entry, which matters when a batch makes a thousand decisions.
+        """
+        entries = list(entries)
+        if not entries:
+            return 0
+        table = TABLES["audit_log"]
+        at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+        with self.engine.begin() as conn:
+            prev_hash = (
+                conn.execute(
+                    select(table.c.entry_hash).order_by(table.c.seq.desc()).limit(1)
+                ).scalar()
+                or GENESIS_HASH
+            )
+            rows = []
+            for actor, action, subject, detail in entries:
+                entry_hash = hashlib.sha256(
+                    json.dumps(
+                        {
+                            "prev": prev_hash,
+                            "actor": actor,
+                            "action": action,
+                            "subject": subject,
+                            "detail": detail,
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        default=str,
+                    ).encode("utf-8")
+                ).hexdigest()
+                rows.append(
+                    {
+                        "at": at,
+                        "actor": actor,
+                        "action": action,
+                        "subject": subject,
+                        "detail": detail,
+                        "prev_hash": prev_hash,
+                        "entry_hash": entry_hash,
+                    }
+                )
+                prev_hash = entry_hash
+            conn.execute(insert(table), rows)
+        return len(rows)
 
     def audit_entries(self) -> list[dict]:
         table = TABLES["audit_log"]
