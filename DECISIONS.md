@@ -51,3 +51,70 @@ One line per design choice, and why. Also our interview notes.
   column, as real ones do not; the position is the link.
 - **Python 3.13 locally, 3.12 in CI.** The design document says 3.12; no
   3.13-only syntax is used.
+
+## Phase 2: fact store, Tiers 1-2, verifier, scoring
+
+- **SQLite by default, Postgres by URL.** The design names PostgreSQL 16,
+  and `CLOSEPROOF_DB_URL` still points at it. The default is a SQLite
+  file so a judge can clone the repo and reconcile a batch with no
+  server, and so CI needs no service container. The SQL is portable:
+  integers for money, JSON for what varies, SQLAlchemy 2 Core.
+- **`common/` exists so the engine never imports the generator.** Money,
+  the working-day calendar and the rate card are shared; the generator is
+  test data and must not be a dependency of the thing being tested.
+- **Fact ids are prefixed by source: `payment:pay_0101`,
+  `recon:pay_0101`.** The design document writes them bare, but a recon
+  row and a payment share an id in the real report, and the verifier
+  needs one id to mean one row.
+- **A settlement is not a fact.** It is the group of recon rows sharing a
+  `settlement_id`, named `settlement:setl_0007`. The certificate for it
+  targets the bank credit and uses the rows as terms, so nothing has to
+  invent a row that no file contains.
+- **Bank line *N* in file order is `BNK-000N`.** A real statement has no
+  id column. The generator, the loader and the answer key all use the
+  position, so the three agree without passing anything between them.
+- **A tier proposes only what its own arithmetic already balances.** It
+  would be sloppy to send the verifier an equation we know is false, and
+  it keeps rejections meaningful: a rejection now means a bug or
+  tampering, not an ordinary unmatched case. Unbalanced cases leave as
+  leftovers with the gap in paise, which is what the gap detective will
+  take.
+- **`require_unique_candidate` is read both ways.** A rule fires only
+  when the case has exactly one candidate *and* that candidate has
+  exactly one case. Without the second half, two settlements of the same
+  amount could take each other's credit depending on which was processed
+  first.
+- **Double use is checked per link.** A payment is proved once against
+  its order and once against its settlement line: different claims about
+  the same row, not a double spend. Within one certificate a settlement
+  line appears three times on purpose (amount, fee, GST).
+- **The verifier re-reads the CSVs itself.** Check 1 compares a fresh
+  hash of each source row with the one stored at load time, so a row
+  edited after loading cannot be used as proof. It also means the
+  verifier shares no loading code with ingest.
+- **The fee check prices a payment on its capture date, not its
+  settlement date.** The first version used the settlement date and
+  flagged 19 payments on seed 100 instead of 5: a rate change that took
+  effect between capture and settlement was being applied backwards.
+- **Check 6 reports, it does not reject.** A settlement whose arithmetic
+  is exact did pay what it paid; a fee that disagrees with the rate card
+  is a separate exception with its own paise, which is idea 3 in the
+  design document. Rejecting the match would hide a proved transfer
+  because of an unrelated finding.
+- **An uncheckable reason is refused.** Check 5 looks the code up in a
+  table of checks. A reason the verifier cannot re-derive is not accepted
+  on trust, which is what keeps phase 4's LLM honest before it is even
+  written.
+- **The verifier's property tests assert the right thing.** "Every
+  tampered certificate is rejected" is false: swapping `fee` for `tax` on
+  a UPI payment changes nothing, because both are zero. The property is
+  that a certificate is accepted if and only if its terms really add up
+  to its target.
+- **One broken case makes one exception.** A settlement that does not
+  balance used to produce three rows: the imbalance, an unmatched
+  settlement and an unmatched credit. The queue now names each case once.
+- **The match rate is reported against the truth, not against what we
+  tried.** A payment whose captured amount differs from its order still
+  counts in the denominator, so the capture-difference cases cost us
+  match rate and show up as exceptions. Flattering the metric by
+  excluding them would make it useless.

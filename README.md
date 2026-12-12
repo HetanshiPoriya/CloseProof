@@ -9,29 +9,137 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 1 of 7
+## Status: phase 2 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
 | 1 | Chaos generator and answer key | **done** |
-| 2 | Fact store, Tiers 1-2, verifier, scoring | next |
-| 3 | Tier 3 subset-sum and the trap set | |
+| 2 | Fact store, Tiers 1-2, verifier, scoring | **done** |
+| 3 | Tier 3 subset-sum and the trap set | next |
 | 4 | Gap detective | |
 | 5 | Baselines and full evaluation | |
 | 6 | Rule learner | |
 | 7 | Dashboard, Q&A, README and video | |
 
-Phase 1 is done: all 14 reason codes plant correctly, every planted batch
-is checked to the paisa before it is written, and the same seed always
-produces byte-identical files.
+The design document calls the project submittable after phase 2, and it
+is: CloseProof reconciles a batch end to end, proves every match with a
+certificate a separate verifier re-checks, drafts the journal entries,
+and lists what it could not explain.
 
-## Make a planted batch
+## Run it
 
 ```bash
 pip install -e ".[dev]"
-make data SEED=100 N=500            # or: python -m generator.generate --seed 100 --n 500
-make test
+make data SEED=100 N=500            # make a planted batch
+make run BATCH=data/seed_100        # reconcile it
+make eval                           # score seeds 100-104 against the answer keys
+make test                           # 168 tests
 ```
+
+Each target is also a plain command: `python -m generator.generate`,
+`python -m run`, `python -m eval.score`, `python -m pytest`.
+
+## Results
+
+Seeds 100-104, 500 records, medium difficulty. The number to read first
+is the second column.
+
+| | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
+| --- | --- | --- | --- | --- | --- |
+| average | 92.89% | **0** | 100% | 29 | 3,129 |
+| worst seed (102) | 88.89% | **0** | 100% | 8 | 3,130 |
+| hard difficulty | 91.11% | **0** | 100% | 31 | 3,063 |
+| 5,000 records | 86.67% | **0** | 100% | 6 | 4,186 |
+
+Every bank credit left unmatched is a planted one-paisa rounding
+difference that CloseProof refuses to hide, or a credit that genuinely is
+not a Razorpay settlement. Not one of them is a wrong answer dressed up
+as a right one, and the full list is in
+[eval/results/](eval/results/).
+
+So the ceiling for Tiers 1 and 2 is set by the data, not the code: a
+batch with more planted rounding and garbled UTRs scores lower, and
+phase 4's gap detective is what closes those cases, by explaining the
+gap instead of ignoring it.
+
+## What a run does
+
+```text
+orders.csv  payments.csv  settlement_recon.csv  bank_statement.csv
+        |
+        v
+  fact store          every row in paise, with its file, row number and row hash
+        |
+        v
+  match engine        tier 1 keys and UTRs, tier 2 rules; proposes, never accepts
+        |
+        v
+  verifier gate       six checks, 274 lines, no AI, its own code path
+        |
+        +--> certified matches, each with a certificate
+        +--> diagnosed exceptions, with the paise and what to do
+        +--> honest unknowns, listed in full
+```
+
+Outputs land in `out/<batch>/`: `run_report.json`, `exceptions.csv` and
+`.json`, `journal_entries.json`, `certificates.json`, `audit_log.json`.
+
+### The three links
+
+| Link | Closed by | Hard cases it hands on |
+| --- | --- | --- |
+| order to payment | `order_id` | duplicates, orphans, coupon differences |
+| payment to settlement line | `payment_id` | holds, releases |
+| settlement to bank credit | UTR read out of the bank text, then the rules | garbled text, missing UTR, holiday delays |
+
+### What the verifier checks
+
+1. the facts exist, and still match the source rows it re-reads itself
+2. the signed terms add up to the target, to 0 paise, in integers
+3. no row is already part of another accepted certificate for that link
+4. every term falls inside the allowed window around the target's date
+5. every reason cited passes its own check; an uncheckable reason is refused
+6. every fee used is compared with the rate card in force on that date
+
+Terms carry no amounts. They name a field of a row and a sign, and the
+verifier looks up every number itself.
+
+### What phase 2 can already diagnose
+
+Five of the 14 reason codes, from keys and the rate card alone, with no
+AI and no guessing:
+
+| Reason code | Proved by |
+| --- | --- |
+| `ORPHAN_PAYMENT` | a payment with no order row |
+| `DUPLICATE_ORDER` | two orders, one receipt, one payment |
+| `CAPTURE_DIFFERS_FROM_ORDER` | the order total and the captured amount disagree |
+| `FEE_RATE_MISMATCH` | the fee charged is not the rate card's fee for that date |
+| `GST_ON_EXEMPT_CARD` | GST on a payment the rate card exempts |
+
+The other nine are listed as unexplained with the gap in paise, which is
+exactly what the gap detective takes in phase 4. `make eval` prints the
+per-code table, so nothing is quietly left out.
+
+## The fact store
+
+SQLite by default, so the repo clones and runs with no server:
+
+```bash
+CLOSEPROOF_DB_URL=postgresql+psycopg://user:pass@localhost/closeproof make run
+```
+
+| Table | Holds |
+| --- | --- |
+| `facts` | every input row, in paise, with file, row number and row hash |
+| `matches` | accepted links, each tied to one certificate |
+| `certificates` | the equation, its terms, the tier that proposed it, the verdict |
+| `exceptions` | reason code, rows, paise, suggested action, status |
+| `rules` | the rules in force (learned ones from phase 6) |
+| `audit_log` | one entry per decision, each holding the hash of the one before |
+| `runs` | one row per run, with its report |
+
+## Make a planted batch
 
 ```text
 CloseProof data  seed=100  difficulty=medium
@@ -41,7 +149,7 @@ CloseProof data  seed=100  difficulty=medium
   39 planted problems across 45 bank credits, 6 traps
 ```
 
-Options: `--difficulty easy|medium|hard` (one, two or three overlapping
+The generator options: `--difficulty easy|medium|hard` (one, two or three overlapping
 problems per broken settlement; `hard` also garbles bank text),
 `--days`, `--chaos-rate`, `--traps`, `--no-noise`, `--rate-card`.
 
@@ -126,6 +234,14 @@ Bank line *N* in file order is `BNK-000N` in the answer key.
 ## Layout
 
 ```text
+common/           money, the working-day calendar, the rate card
+store/            the fact store: schema and queries
+ingest/           CSV -> validated rows -> facts
+match/            tier1_keys, tier2_rules, the index, certificates
+verifier/         the gate: six checks, and the reason checks
+outputs/          exception queue, journal drafts, run report
+eval/             scoring against the answer key
+run.py            `make run`: the whole pipeline
 generator/
   clean.py        step 1: clean orders, payments, settlements
   plant.py        step 2: pick settlements and plant chaos
@@ -140,8 +256,25 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            83 tests, including the invariant and determinism
+tests/            168 tests, including the invariant, determinism and
+                  property-based attacks on the verifier
 ```
+
+## Limits we state openly
+
+- Tiers 1 and 2 only. A credit whose UTR is unreadable *and* whose amount
+  is not unique in the date window is left unmatched on purpose; tier 3's
+  subset-sum is phase 3.
+- A one-paisa difference is never matched. It is reported instead, which
+  is the behaviour we want and the main reason the match rate is not
+  higher.
+- Nine of the 14 reason codes are not yet diagnosed. They are listed as
+  unexplained with the gap, never guessed at.
+- Partial refunds, disputes and adjustments are proved inside the
+  settlement equation rather than linked one to one, because a partial
+  refund has no equation of its own until the detective supplies one.
+- `make eval` scores one system. The five-system table, including the
+  LLM-only baseline, is phase 5.
 
 ## Honest reporting
 
