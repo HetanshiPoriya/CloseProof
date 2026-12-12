@@ -118,3 +118,55 @@ One line per design choice, and why. Also our interview notes.
   counts in the denominator, so the capture-difference cases cost us
   match rate and show up as exceptions. Flattering the metric by
   excluding them would make it useless.
+
+## Phase 3: subset-sum and the trap set
+
+- **A loose row is a data condition, not a planted leak.** Hiding the
+  settlement grouping on some credits is what gives Tier 3 real work, and
+  it is how a real payments-only export arrives. It is a generator flag
+  (`--loose-rate`, on by default at hard difficulty), not a 15th reason
+  code, because the 14 codes are a contract with the scorer.
+- **Uniqueness is checked in both directions.** One group for this
+  credit, and one credit for this group. The first half is the design's
+  CP-SAT "forbid this set and solve again"; the second half is the same
+  idea as Tier 2's two-way reading of `require_unique_candidate`.
+- **Date windows escalate, narrowest first: 0, 2, then 7 days.** A wider
+  window can add answers but never remove one, so a case that is
+  ambiguous narrow is ambiguous wide, and widening is only worth doing
+  when nothing fits at all. It also keeps most solves at a handful of
+  candidates, which is what keeps them exact and fast.
+- **Two solver backends, held to the same verdict by a property test.**
+  CP-SAT is the design's choice; the exact depth-first search means the
+  repo still reconciles if OR-Tools will not install, and disagreement
+  between two independent solvers would be caught rather than trusted.
+- **Amounts in the subset sum are signed.** A refund pays a negative
+  amount, so a group can include it; the exact search bounds itself with
+  the most and least the remaining rows could add up to.
+- **A row worth zero paise is never a candidate.** It could be in or out
+  of any group, which would make every answer ambiguous.
+- **The solver's time limit is 0.5s, not the 2s the design suggests.**
+  Measured: every group that is found is found in under a millisecond,
+  and the slow solves are all cases with no exact answer - a credit one
+  paisa off. Two seconds of proving that cost ten times the throughput
+  and matched nothing extra. The candidate cap came down to 30 for the
+  same reason.
+- **The fee check moved out of the verifier into `checks/fees.py`.**
+  Check 6 only sees rows inside an accepted certificate, so a fee
+  overcharge on an unmatched settlement went unreported. The standalone
+  check runs over every settled payment; the verifier keeps its own
+  comparison, and the run asserts the two agree on the rows they share.
+  Two implementations of one rule, holding each other honest.
+- **The trap set states what must happen, including "match this".** Three
+  of the seven decoys have a right answer. A trap set where refusing
+  everything scores 100% would reward a system that does nothing.
+- **The trap set found two of its own mistakes.** `DECOY_CREDIT_SAME_AMOUNT`
+  was marked "must refuse", but one credit names Razorpay and the other
+  does not, which is a real signal and a legitimate solve - so it became
+  "match the right one", and a harder twin where both name Razorpay was
+  added. `SUBSET_WITH_REFUND` failed because another decoy's rows sat
+  inside its date window and made it genuinely ambiguous; each decoy now
+  gets its own week.
+- **The answer key carries a generator version.** The scorer regenerates
+  a cached batch whose version has moved on. Without it, the first
+  evaluation after adding loose rows quietly scored stale data and
+  reported no Tier 3 work at all.

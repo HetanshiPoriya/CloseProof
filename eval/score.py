@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from common.money import rupees
+from generator import GENERATOR_VERSION
 from generator.chaos import REASON_CODES
 from generator.config import GenConfig
 from generator.generate import generate
@@ -51,6 +52,7 @@ class SeedScore:
     records: int
     seconds: float
     links: dict[str, LinkScore] = field(default_factory=dict)
+    by_tier: dict[str, int] = field(default_factory=dict)
     traps: int = 0
     traps_survived: int = 0
     unknowns: list[dict] = field(default_factory=list)
@@ -115,6 +117,8 @@ def score_batch(batch_dir: str | Path, out_dir: str | Path | None = None) -> See
         audit_chain_intact=report.audit_chain_intact,
         out_dir=getattr(report, "out_dir", ""),
     )
+    score.by_tier = dict(report.matches_by_tier)
+    certificates = {c["cert_id"]: c for c in store.certificates(verdict="ACCEPTED")}
 
     # ---- link 1: order to payment, truth straight from payments.csv
     link1 = LinkScore("order->payment", truth=len(truth.order_of_payment))
@@ -146,8 +150,7 @@ def score_batch(batch_dir: str | Path, out_dir: str | Path | None = None) -> See
         if match["link"] != "settlement->bank_credit":
             continue
         link3.certified += 1
-        claimed = match["left_fact"].split(":", 1)[-1]
-        if truth.settlement_of_credit.get(match["right_fact"]) == claimed:
+        if _link3_is_right(truth, certificates, match):
             link3.correct += 1
         else:
             link3.wrong += 1
@@ -195,6 +198,29 @@ def score_batch(batch_dir: str | Path, out_dir: str | Path | None = None) -> See
     }
     store.close()
     return score
+
+
+def _link3_is_right(truth: Truth, certificates: dict, match: dict) -> bool:
+    """Was this bank credit matched to the right thing?
+
+    Tiers 1 and 2 name a settlement, so the answer key's settlement for
+    that credit decides it. Tier 3 names a group of rows instead, because
+    the files no longer say which settlement they belong to, so the rows
+    themselves have to be the right ones - all of them, and nothing else.
+    """
+    subject = match["left_fact"]
+    if subject.startswith("settlement:"):
+        claimed = subject.split(":", 1)[1]
+        return truth.settlement_of_credit.get(match["right_fact"]) == claimed
+
+    wanted = truth.loose_members.get(match["right_fact"])
+    if not wanted:
+        return False
+    cert = certificates.get(match["cert_id"])
+    if cert is None:
+        return False
+    claimed_rows = {term["fact_id"] for term in cert["terms"]}
+    return claimed_rows == wanted
 
 
 def _diagnosis(truth: Truth, raised: list[dict]) -> dict[str, dict]:
@@ -268,8 +294,14 @@ def _expected_for(truth: Truth, item: dict) -> str:
 
 
 def _batch_for(seed: int, n: int, difficulty: str, days: int) -> Path:
+    """A batch for this setting, made if it is not already there.
+
+    A batch left over from an older generator is made again: scoring
+    against a stale answer key would report numbers for data we no longer
+    produce.
+    """
     out = Path("data") / f"seed_{seed}_{difficulty}_{n}"
-    if not (out / "answer_key.json").exists():
+    if not _is_current(out):
         cfg = GenConfig(
             seed=seed, n_orders=n, days=days, difficulty=difficulty, out_dir=out
         )
@@ -279,6 +311,17 @@ def _batch_for(seed: int, n: int, difficulty: str, days: int) -> Path:
                 f"seed {seed} could not plant: {', '.join(key['unplanted_codes'])}"
             )
     return out
+
+
+def _is_current(batch: Path) -> bool:
+    path = batch / "answer_key.json"
+    if not path.exists():
+        return False
+    try:
+        key = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return key.get("generator", {}).get("version") == GENERATOR_VERSION
 
 
 def run_eval(
@@ -311,6 +354,10 @@ def run_eval(
         "average_records_per_second": round(
             sum(s.records_per_second for s in scores) / len(scores), 1
         ),
+        "matches_by_tier": {
+            tier: sum(s.by_tier.get(tier, 0) for s in scores)
+            for tier in ("tier1", "tier2", "tier3")
+        },
         "audit_chains_intact": all(s.audit_chain_intact for s in scores),
     }
     return {"summary": summary, "seeds": [s.to_json() for s in scores]}
@@ -351,6 +398,8 @@ def _print(results: dict) -> None:
     print()
 
     first = results["seeds"][0]
+    print(f"matches by tier   {summary['matches_by_tier']}")
+    print()
     print("match rate by link (averaged)")
     for link in first["links"]:
         rates = [s["links"][link]["match_rate"] for s in results["seeds"]]

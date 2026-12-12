@@ -27,6 +27,9 @@ class GenConfig:
     chaos_rate: float = 0.40          # share of settlements given problems
     settlement_lag_days: int = 2      # T+2 working days
     ensure_all_codes: bool = True     # plant every reason code at least once
+    loose_rate: float | None = None   # share of credits with no settlement
+                                      # grouping in the files; None means
+                                      # 0.15 on hard, 0 otherwise
     n_traps: int = 6
     bank_noise: bool = True       # the shop's other, unrelated bank activity
     out_dir: Path = Path("data/seed_100")
@@ -46,6 +49,10 @@ class GenConfig:
             raise ValueError("days must be at least 1")
         if not 0.0 <= self.chaos_rate <= 1.0:
             raise ValueError("chaos_rate must be between 0 and 1")
+        if self.loose_rate is None:
+            self.loose_rate = 0.15 if self.difficulty == "hard" else 0.0
+        if not 0.0 <= self.loose_rate <= 1.0:
+            raise ValueError("loose_rate must be between 0 and 1")
         self.out_dir = Path(self.out_dir)
         if self.rate_card_path is not None:
             self.rate_card_path = Path(self.rate_card_path)
@@ -70,6 +77,7 @@ class GenConfig:
             "chaos_rate": self.chaos_rate,
             "settlement_lag_days": self.settlement_lag_days,
             "ensure_all_codes": self.ensure_all_codes,
+            "loose_rate": self.loose_rate,
             "n_traps": self.n_traps,
             "bank_noise": self.bank_noise,
             "tags": list(self.tags),

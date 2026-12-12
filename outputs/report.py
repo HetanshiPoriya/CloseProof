@@ -30,6 +30,9 @@ class RunReport:
     unknowns: int = 0
     money: dict[str, int] = field(default_factory=dict)
     journal_entries: int = 0
+    fee_rows_checked: int = 0
+    fee_problems: int = 0
+    fee_difference_paise: int = 0
     llm_calls: int = 0
     llm_cost_inr: float = 0.0
     audit_chain_intact: bool = True
@@ -56,6 +59,7 @@ def build_report(
     queue,
     journal: list,
     store,
+    fees=None,
 ) -> RunReport:
     by_link: dict[str, int] = {}
     for proposal in accepted:
@@ -99,5 +103,8 @@ def build_report(
             "in_exceptions_paise": queue.total_paise(),
         },
         journal_entries=len(journal),
+        fee_rows_checked=0 if fees is None else fees.rows_checked,
+        fee_problems=0 if fees is None else len(fees.problems),
+        fee_difference_paise=0 if fees is None else fees.difference_paise,
         audit_chain_intact=store.audit_chain_is_intact(),
     )

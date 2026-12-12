@@ -16,6 +16,7 @@ from pathlib import Path
 
 from common.bankcal import BankCalendar
 from common.money import rupees
+from checks import check_fees
 from common.rate_card import RateCard
 from ingest import load_batch
 from match import MatchEngine
@@ -130,8 +131,19 @@ def reconcile(
     store.add_matches(matches)
     store.audit_many(decisions)
 
-    # 4. the exception queue
-    queue = build_exceptions(rejected, fee_findings, result.leftovers)
+    # 4. the date-aware fee check, over every settled payment rather than
+    #    only the ones that ended up in a match, and the exception queue
+    fees = check_fees(store, card)
+    from_verifier = {finding.fact_id for _cert, finding in fee_findings}
+    standalone = {problem.fact_id for problem in fees.problems}
+    if not from_verifier <= standalone:
+        raise AssertionError(
+            "the verifier and the fee check disagree about "
+            + ", ".join(sorted(from_verifier - standalone))
+        )
+    store.audit("fee_check", "checked_fees", str(batch), fees.to_json())
+
+    queue = build_exceptions(rejected, fees.problems, result.leftovers)
     store.add_exceptions([item.to_record() for item in queue.items])
     store.audit_many(
         [
@@ -161,6 +173,7 @@ def reconcile(
         queue=queue,
         journal=journal,
         store=store,
+        fees=fees,
     )
     out = Path(out_dir) if out_dir else Path("out") / batch.name
     write_outputs(

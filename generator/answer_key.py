@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from . import GENERATOR_VERSION
 from .chaos import REASON_CODES
 from .context import GenContext
 
@@ -171,7 +172,10 @@ def build(ctx: GenContext, unplanted: list[str]) -> dict:
     ]
 
     key = {
-        "generator": {"name": "closeproof-generator", "phase": 1, "version": "1.0"},
+        "generator": {
+            "name": "closeproof-generator",
+            "version": GENERATOR_VERSION,
+        },
         "seed": ctx.cfg.seed,
         "config": ctx.cfg.to_json(),
         "rate_card_version": ctx.rate_card.version,

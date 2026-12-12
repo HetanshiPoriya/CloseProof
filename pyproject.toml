@@ -7,6 +7,7 @@ dependencies = [
     "pydantic>=2.7",
     "PyYAML>=6.0",
     "SQLAlchemy>=2.0",
+    "ortools>=9.10",
 ]
 
 [project.optional-dependencies]
@@ -21,7 +22,18 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 py-modules = ["run"]
-packages = ["common", "generator", "generator.chaos", "store", "ingest", "match", "verifier", "outputs", "eval"]
+packages = [
+    "common",
+    "generator",
+    "generator.chaos",
+    "store",
+    "ingest",
+    "match",
+    "checks",
+    "verifier",
+    "outputs",
+    "eval",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

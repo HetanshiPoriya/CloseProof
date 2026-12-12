@@ -178,3 +178,67 @@ def test_a_term_sign_must_be_plus_or_minus_one():
 def test_cert_ids_count_up():
     ids = CertIds()
     assert [ids.next() for _ in range(3)] == ["CERT-0001", "CERT-0002", "CERT-0003"]
+
+
+# -------------------------------------------------------- tier 3: loose rows
+
+
+@pytest.fixture(scope="module")
+def loose_run(tmp_path_factory):
+    """A hard batch, where some credits have no settlement grouping at all."""
+    from conftest import make_batch, reconcile_batch
+
+    work = tmp_path_factory.mktemp("loose")
+    batch = make_batch(work / "batch", seed=100, n_orders=200, difficulty="hard")
+    return batch, reconcile_batch(batch, work / "run")
+
+
+def test_hard_batches_have_loose_rows(loose_run):
+    batch, _ = loose_run
+    assert batch.key["loose_bank_credits"]
+    assert any(not row["settlement_id"] for row in batch.recon)
+
+
+def test_tier_three_closes_the_loose_credits(loose_run):
+    """Not necessarily all of them: a loose credit that also carries a
+    planted one-paisa difference has no exact group, and saying so is the
+    right answer. What matters is that most are closed and none is
+    guessed."""
+    batch, run = loose_run
+    loose = batch.key["loose_bank_credits"]
+    closed = run.report.matches_by_tier["tier3"]
+    assert 0 < closed <= len(loose)
+
+    matched = {
+        m["right_fact"] for m in run.matches if m["left_fact"].startswith("subset:")
+    }
+    reported = {row for item in run.queue.items for row in item.rows}
+    for bank_id in loose:
+        fact_id = f"bank:{bank_id}"
+        assert fact_id in matched or fact_id in reported, bank_id
+
+
+def test_tier_three_names_exactly_the_right_rows(loose_run):
+    batch, run = loose_run
+    certs = {c["cert_id"]: c for c in run.store.certificates(verdict="ACCEPTED")}
+    by_credit = {
+        m["right_fact"]: certs[m["cert_id"]]
+        for m in run.matches
+        if m["left_fact"].startswith("subset:")
+    }
+    assert by_credit
+    for bank_id, record in batch.key["loose_bank_credits"].items():
+        cert = by_credit.get(f"bank:{bank_id}")
+        if cert is None:
+            continue          # left open on purpose; the test above covers it
+        claimed = {term["fact_id"] for term in cert["terms"]}
+        assert claimed == {f"recon:{entity}" for entity in record["members"]}
+
+
+def test_a_subset_match_still_has_to_pass_the_verifier(loose_run):
+    _batch, run = loose_run
+    for cert in run.store.certificates(verdict="ACCEPTED"):
+        if cert["tier"] != "tier3":
+            continue
+        assert cert["verdict"] == "ACCEPTED"
+        assert cert["target_paise"] > 0

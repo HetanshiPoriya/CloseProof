@@ -17,7 +17,12 @@
     "average_trap_score": 100.0,
     "unknowns_total": 29,
     "rejected_total": 0,
-    "average_records_per_second": 3093.9,
+    "average_records_per_second": 2670.7,
+    "matches_by_tier": {
+      "tier1": 5207,
+      "tier2": 4,
+      "tier3": 0
+    },
     "audit_chains_intact": true
   },
   "seeds": [
@@ -25,7 +30,7 @@
       "seed": 100,
       "difficulty": "medium",
       "records": 1581,
-      "seconds": 0.585,
+      "seconds": 0.617,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -54,6 +59,11 @@
           "wrong_detail": [],
           "match_rate": 97.78
         }
+      },
+      "by_tier": {
+        "tier1": 1041,
+        "tier2": 1,
+        "tier3": 0
       },
       "traps": 6,
       "traps_survived": 6,
@@ -218,14 +228,14 @@
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 2702.6,
+      "records_per_second": 2562.4,
       "unknown_count": 5
     },
     {
       "seed": 101,
       "difficulty": "medium",
       "records": 1586,
-      "seconds": 0.466,
+      "seconds": 0.783,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -254,6 +264,11 @@
           "wrong_detail": [],
           "match_rate": 95.56
         }
+      },
+      "by_tier": {
+        "tier1": 1044,
+        "tier2": 1,
+        "tier3": 0
       },
       "traps": 6,
       "traps_survived": 6,
@@ -390,14 +405,14 @@
       "match_rate": 95.56,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3403.4,
+      "records_per_second": 2025.5,
       "unknown_count": 2
     },
     {
       "seed": 102,
       "difficulty": "medium",
       "records": 1584,
-      "seconds": 0.489,
+      "seconds": 0.552,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -426,6 +441,11 @@
           "wrong_detail": [],
           "match_rate": 88.89
         }
+      },
+      "by_tier": {
+        "tier1": 1041,
+        "tier2": 2,
+        "tier3": 0
       },
       "traps": 6,
       "traps_survived": 6,
@@ -667,14 +687,14 @@
       "match_rate": 88.89,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3239.3,
+      "records_per_second": 2869.6,
       "unknown_count": 8
     },
     {
       "seed": 103,
       "difficulty": "medium",
       "records": 1578,
-      "seconds": 0.526,
+      "seconds": 0.525,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -703,6 +723,11 @@
           "wrong_detail": [],
           "match_rate": 88.89
         }
+      },
+      "by_tier": {
+        "tier1": 1038,
+        "tier2": 0,
+        "tier3": 0
       },
       "traps": 6,
       "traps_survived": 6,
@@ -933,14 +958,14 @@
       "match_rate": 88.89,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3000.0,
+      "records_per_second": 3005.7,
       "unknown_count": 8
     },
     {
       "seed": 104,
       "difficulty": "medium",
       "records": 1584,
-      "seconds": 0.507,
+      "seconds": 0.548,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -970,11 +995,16 @@
           "match_rate": 93.33
         }
       },
+      "by_tier": {
+        "tier1": 1043,
+        "tier2": 0,
+        "tier3": 0
+      },
       "traps": 6,
       "traps_survived": 6,
       "unknowns": [
         {
-          "exc_id": "EXC-0017",
+          "exc_id": "EXC-0018",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "23,524.00",
@@ -985,7 +1015,7 @@
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
-          "exc_id": "EXC-0018",
+          "exc_id": "EXC-0019",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "29,898.00",
@@ -996,7 +1026,7 @@
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
-          "exc_id": "EXC-0019",
+          "exc_id": "EXC-0020",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "22,175.00",
@@ -1007,7 +1037,7 @@
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
-          "exc_id": "EXC-0020",
+          "exc_id": "EXC-0021",
           "status": "UNEXPLAINED",
           "reason_code": "UNEXPLAINED",
           "amount_inr": "0.01",
@@ -1031,7 +1061,7 @@
           "expected": "planted ROUNDING (0.01)"
         },
         {
-          "exc_id": "EXC-0021",
+          "exc_id": "EXC-0022",
           "status": "UNEXPLAINED",
           "reason_code": "UNEXPLAINED",
           "amount_inr": "0.01",
@@ -1053,7 +1083,7 @@
           "expected": "planted ROUNDING (0.01)"
         },
         {
-          "exc_id": "EXC-0022",
+          "exc_id": "EXC-0023",
           "status": "UNEXPLAINED",
           "reason_code": "UNEXPLAINED",
           "amount_inr": "0.01",
@@ -1075,7 +1105,7 @@
           "expected": "planted ROUNDING (0.01)"
         }
       ],
-      "exceptions": 22,
+      "exceptions": 23,
       "rejected": 0,
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
@@ -1100,7 +1130,7 @@
         },
         "FEE_RATE_MISMATCH": {
           "planted": 4,
-          "diagnosed": 3,
+          "diagnosed": 4,
           "wrongly_named": 0
         },
         "DISPUTE_LOST_DEBIT": {
@@ -1160,7 +1190,7 @@
       "match_rate": 93.33,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3124.3,
+      "records_per_second": 2890.5,
       "unknown_count": 6
     }
   ]

@@ -102,7 +102,7 @@ class ReconRow(Row):
     tax: Paise
     on_hold: Paise
     settled_at: OptDate
-    settlement_id: str
+    settlement_id: OptText
     settlement_utr: OptText
     payment_id: OptText
     order_id: OptText

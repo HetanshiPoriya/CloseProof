@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from common.bankcal import BankCalendar
 
-from . import tier1_keys, tier2_rules
+from . import tier1_keys, tier2_rules, tier3_subset
 from .certificate import (
     LINK_ORDER_PAYMENT,
     LINK_PAYMENT_SETTLEMENT,
@@ -57,6 +57,9 @@ class MatchEngine:
         done.extend(first)
         done.extend(second)
 
+        third = tier3_subset.run(index, self.ids, done)
+        done.extend(third)
+
         leftovers = [
             left
             for left in done.leftovers
@@ -70,7 +73,7 @@ class MatchEngine:
             by_tier={
                 "tier1": len(first.proposals),
                 "tier2": len(second.proposals),
-                "tier3": 0,
+                "tier3": len(third.proposals),
             },
             records=index.record_count(),
         )
@@ -82,7 +85,7 @@ class MatchEngine:
         if left.link != LINK_SETTLEMENT_BANK:
             return False
         for row in left.rows:
-            if row.startswith("settlement:"):
+            if row.startswith(("settlement:", "subset:")):
                 if row.split(":", 1)[1] in done.matched_settlements:
                     return True
             elif row in done.matched_bank_credits:

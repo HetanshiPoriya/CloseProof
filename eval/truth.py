@@ -40,6 +40,7 @@ class Truth:
     traps: list[dict] = field(default_factory=list)
     orphans: list[str] = field(default_factory=list)
     totals: dict = field(default_factory=dict)
+    loose_members: dict[str, set[str]] = field(default_factory=dict)
     order_of_payment: dict[str, str] = field(default_factory=dict)
     payment_of_recon_row: dict[str, str] = field(default_factory=dict)
     settled_payments: set[str] = field(default_factory=set)
@@ -72,6 +73,11 @@ class Truth:
             orphans=key["orphans"],
             totals=key["totals"],
         )
+
+        for bank_id, record in (key.get("loose_bank_credits") or {}).items():
+            truth.loose_members[f"bank:{bank_id}"] = {
+                f"recon:{entity}" for entity in record["members"]
+            }
 
         # The order a payment really belongs to, and the settlement line a
         # payment really appears on, both come from the input files: no

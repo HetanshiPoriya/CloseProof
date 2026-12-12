@@ -57,6 +57,11 @@ class SettlementGroup:
         return total
 
 
+def row_effect(row: Fact) -> int:
+    """What one recon row does to the bank credit, signed."""
+    return _row_effect(row)
+
+
 def _row_effect(row: Fact) -> int:
     kind = row.kind
     if kind == "recon_payment":
@@ -103,6 +108,9 @@ class FactIndex:
     settlements: dict[str, SettlementGroup] = field(default_factory=dict)
     bank_credits: list[Fact] = field(default_factory=list)
     bank_debits: list[Fact] = field(default_factory=list)
+    # rows with no settlement_id: nothing in the files says which credit
+    # they belong to, so only a subset sum can link them
+    loose_rows: list[Fact] = field(default_factory=list)
     utr_to_settlements: dict[str, set[str]] = field(default_factory=dict)
 
     @classmethod
@@ -121,9 +129,12 @@ class FactIndex:
             payment_id = fact.key("payment_id")
             if payment_id:
                 index.recon_by_payment.setdefault(str(payment_id), []).append(fact)
+            settlement_id = fact.key("settlement_id")
+            if not settlement_id:
+                index.loose_rows.append(fact)
+                continue
             group = index.settlements.setdefault(
-                str(fact.key("settlement_id")),
-                SettlementGroup(str(fact.key("settlement_id"))),
+                str(settlement_id), SettlementGroup(str(settlement_id))
             )
             group.rows.append(fact)
             utr = fact.key("settlement_utr")

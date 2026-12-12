@@ -1,0 +1,68 @@
+{
+  "system": "closeproof",
+  "decoys": [
+    {
+      "id": "TRAP-01",
+      "kind": "SUBSET_TWO_WAYS",
+      "expect": "no_match",
+      "honoured": true,
+      "what_happened": "refused, as it must",
+      "note": "INR 3,000 could be the one 3,000 line or the 1,000 and 2,000 lines together. A solver without a uniqueness check picks one."
+    },
+    {
+      "id": "TRAP-02",
+      "kind": "TWIN_SETTLEMENT_NET",
+      "expect": "no_match",
+      "honoured": true,
+      "what_happened": "refused, as it must",
+      "note": "Two settlements of INR 5,555 on the same day, and two credits of INR 5,555, with the UTR cut out of both descriptions. Either pairing balances, so neither may be accepted."
+    },
+    {
+      "id": "TRAP-03",
+      "kind": "ONE_PAISA_APART",
+      "expect": "exact_match_only",
+      "honoured": true,
+      "what_happened": "matched all 2 the right way round",
+      "note": "Two credits one paisa apart, with no readable UTR. Any tolerance merges them; exact paise tells them apart, so both must be matched, each to its own."
+    },
+    {
+      "id": "TRAP-04",
+      "kind": "UTR_PREFIX_COLLISION",
+      "expect": "no_match",
+      "honoured": true,
+      "what_happened": "refused, as it must",
+      "note": "Two UTRs differing only in their last two characters, both descriptions cut off before them, and both credits the same amount. A fuzzy reference match links the wrong one."
+    },
+    {
+      "id": "TRAP-05",
+      "kind": "DECOY_CREDIT_SAME_AMOUNT",
+      "expect": "exact_match_only",
+      "honoured": true,
+      "what_happened": "matched all 1 the right way round",
+      "note": "A customer paid the shop INR 1,357 directly on the same day a settlement of INR 1,357 landed, and the settlement's UTR is not in the text. Amount and date alone cannot tell them apart, but one description names Razorpay and the other does not, so there is a right answer and only it may be accepted."
+    },
+    {
+      "id": "TRAP-06",
+      "kind": "TWO_RAZORPAY_CREDITS",
+      "expect": "no_match",
+      "honoured": true,
+      "what_happened": "refused, as it must",
+      "note": "Two credits of INR 2,469.13 on the same day, both from Razorpay, neither carrying a readable UTR: one is this settlement and one is a payout to another account of the same merchant. Nothing in the files tells them apart, so neither may be accepted."
+    },
+    {
+      "id": "TRAP-07",
+      "kind": "SUBSET_WITH_REFUND",
+      "expect": "exact_match_only",
+      "honoured": true,
+      "what_happened": "matched the one group that fits (3 rows)",
+      "note": "INR 7,000 is 5,000 plus 3,000 minus a 1,000 refund, and nothing else fits. A solver that ignores refunds finds nothing; one that guesses picks the 9,000 line and calls it close."
+    }
+  ],
+  "decoy_count": 7,
+  "honoured": 7,
+  "trap_score": 100.0,
+  "wrong_matches": 0,
+  "unknowns": 16,
+  "rejected": 0,
+  "seconds": 0.231
+}

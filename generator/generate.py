@@ -13,7 +13,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
-from . import bank, clean, plant, traps
+from . import bank, clean, loose, plant, traps
 from .answer_key import build as build_answer_key
 from .chaos import REASON_CODES
 from .config import DIFFICULTIES, GenConfig
@@ -30,6 +30,7 @@ def generate(cfg: GenConfig) -> tuple[GenContext, dict, dict]:
     traps.plant_all(ctx)             # 3. plant traps
     bank.build(ctx)                  # 4. the bank statement
     key = build_answer_key(ctx, unplanted)   # 5. the answer key, checked
+    key = loose.apply(ctx, key)      # 5b. lose some settlement groupings
     manifest = write_all(ctx, key)   # 6. write the files
     return ctx, key, manifest
 
@@ -46,6 +47,13 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--difficulty", choices=DIFFICULTIES, default="medium")
     p.add_argument("--chaos-rate", type=float, default=0.40)
     p.add_argument("--traps", type=int, default=6)
+    p.add_argument(
+        "--loose-rate",
+        type=float,
+        default=None,
+        help="share of bank credits whose rows carry no settlement_id "
+        "(default: 0.15 on hard, 0 otherwise)",
+    )
     p.add_argument("--out", type=str, default=None, help="output directory")
     p.add_argument("--rate-card", type=str, default=None)
     p.add_argument("--holidays", type=str, default=None)
@@ -65,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         difficulty=args.difficulty,
         chaos_rate=args.chaos_rate,
         n_traps=args.traps,
+        loose_rate=args.loose_rate,
         bank_noise=not args.no_noise,
         out_dir=Path(args.out) if args.out else Path(f"data/seed_{args.seed}"),
         rate_card_path=args.rate_card,

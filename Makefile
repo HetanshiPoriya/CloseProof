@@ -9,7 +9,7 @@ DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
 BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all run eval eval-hard test clean
+.PHONY: help install data data-all run eval eval-hard trapset test clean
 
 help:
 	@echo "make install                      install dependencies"
@@ -18,6 +18,7 @@ help:
 	@echo "make data-all                     seeds 100-104, all difficulties"
 	@echo "make run BATCH=data/seed_100      reconcile one batch"
 	@echo "make eval                         score seeds 100-104 against the answer keys"
+	@echo "make trapset                      score the decoys on their own"
 	@echo "make eval-hard                    the same, on hard difficulty"
 	@echo "make test                         run the test suite"
 	@echo "make clean                        remove generated data and outputs"
@@ -46,6 +47,9 @@ eval:
 
 eval-hard:
 	$(PY) -m eval.score --n $(N) --difficulty hard
+
+trapset:
+	$(PY) -m eval.trapset
 
 test:
 	$(PY) -m pytest

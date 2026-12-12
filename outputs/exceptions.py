@@ -127,7 +127,7 @@ LEFTOVER_CODES = {
 
 def build_exceptions(
     rejected: list[tuple[object, object]],
-    fee_findings: list[tuple[str, object]],
+    fee_problems: list,
     leftovers: list,
 ) -> ExceptionQueue:
     """Build the queue in a fixed order, so two runs agree."""
@@ -162,28 +162,14 @@ def build_exceptions(
             link=getattr(proposal, "link", None),
         )
 
-    # 2. fees that do not follow the rate card
-    for cert_id, finding in sorted(fee_findings, key=lambda f: f[1].fact_id):
-        difference = finding.difference_paise
-        direction = "more than" if difference > 0 else "less than"
+    # 2. fees that do not follow the rate card, matched or not
+    for problem in sorted(fee_problems, key=lambda p: p.fact_id):
         add(
             status="DIAGNOSED",
-            reason_code=finding.reason_code,
-            paise=abs(difference),
-            rows=[finding.fact_id],
-            explanation=(
-                f"{finding.fact_id} was charged "
-                f"{finding.charged_fee_paise + finding.charged_tax_paise} paise in "
-                f"fee and GST, {direction} the "
-                f"{finding.expected_fee_paise + finding.expected_tax_paise} paise "
-                f"rule {finding.rule_id} asks for on that date"
-                + (
-                    f"; {finding.gst_exempt_by} exempts this payment from GST"
-                    if finding.gst_exempt_by
-                    else ""
-                )
-            ),
-            cert_id=cert_id,
+            reason_code=problem.reason_code,
+            paise=abs(problem.difference_paise),
+            rows=[problem.fact_id],
+            explanation=problem.explain(),
             link="fee_check",
         )
 

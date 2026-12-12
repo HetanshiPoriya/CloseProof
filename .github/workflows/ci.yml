@@ -26,5 +26,8 @@ jobs:
       - name: reconcile a batch
         run: python -m run --batch /tmp/batch_a --out /tmp/out_a
 
+      - name: the trap set, which fails the build unless every decoy is honoured
+        run: python -m eval.trapset
+
       - name: a small evaluation, which fails the build on any wrong match
         run: python -m eval.score --seeds 100 101 --n 200

@@ -9,14 +9,14 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 2 of 7, and submittable
+## Status: phase 3 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
 | 1 | Chaos generator and answer key | **done** |
 | 2 | Fact store, Tiers 1-2, verifier, scoring | **done** |
-| 3 | Tier 3 subset-sum and the trap set | next |
-| 4 | Gap detective | |
+| 3 | Tier 3 subset-sum and the trap set | **done** |
+| 4 | Gap detective | next |
 | 5 | Baselines and full evaluation | |
 | 6 | Rule learner | |
 | 7 | Dashboard, Q&A, README and video | |
@@ -33,7 +33,8 @@ pip install -e ".[dev]"
 make data SEED=100 N=500            # make a planted batch
 make run BATCH=data/seed_100        # reconcile it
 make eval                           # score seeds 100-104 against the answer keys
-make test                           # 168 tests
+make trapset                        # score the decoys on their own
+make test                           # 195 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
@@ -48,8 +49,12 @@ is the second column.
 | --- | --- | --- | --- | --- | --- |
 | average | 92.89% | **0** | 100% | 29 | 3,129 |
 | worst seed (102) | 88.89% | **0** | 100% | 8 | 3,130 |
-| hard difficulty | 91.11% | **0** | 100% | 31 | 3,063 |
-| 5,000 records | 86.67% | **0** | 100% | 6 | 4,186 |
+| hard difficulty | 91.11% | **0** | 100% | 31 | 1,379 |
+| trap set | - | **0** | **100%** | - | - |
+
+Hard difficulty also hides the settlement grouping on 15% of credits, so
+Tier 3 has to rebuild it: 32 of those credits were closed by subset-sum
+across the five seeds, every one of them naming exactly the right rows.
 
 Every bank credit left unmatched is a planted one-paisa rounding
 difference that CloseProof refuses to hide, or a credit that genuinely is
@@ -90,7 +95,46 @@ Outputs land in `out/<batch>/`: `run_report.json`, `exceptions.csv` and
 | --- | --- | --- |
 | order to payment | `order_id` | duplicates, orphans, coupon differences |
 | payment to settlement line | `payment_id` | holds, releases |
-| settlement to bank credit | UTR read out of the bank text, then the rules | garbled text, missing UTR, holiday delays |
+| settlement to bank credit | UTR read out of the bank text, then the rules, then subset-sum | garbled text, missing UTR, holiday delays |
+
+### Tier 3: subset-sum
+
+When the files do not say which lines make up a credit - no
+`settlement_id`, no UTR, or only a payments export - CloseProof finds
+which group of amounts adds up to it, to the paisa. Refunds count as
+negative amounts, so a group can include them.
+
+It is used only when the answer is unique **in both directions**: one
+group for this credit, and one credit for this group. A second
+possibility anywhere means the case goes to a person. Candidates come
+from a date window that starts at zero days and only widens when nothing
+fits at all, because widening can add answers but never remove one.
+
+Two backends give the same answers: OR-Tools CP-SAT, and an exact
+depth-first search for when it is not installed. A property test holds
+them to the same verdict.
+
+### The trap set
+
+```bash
+make trapset
+```
+
+A fixed batch of nothing but decoys, scored on its own, because the match
+rate cannot show whether a system ever answers when it should not.
+
+| Decoy | What it is | Must |
+| --- | --- | --- |
+| `SUBSET_TWO_WAYS` | INR 3,000 is one line, and also two others together | refuse |
+| `TWIN_SETTLEMENT_NET` | two settlements and two credits, all the same amount, no UTR | refuse |
+| `ONE_PAISA_APART` | two credits one paisa apart, no UTR | match both, exactly |
+| `UTR_PREFIX_COLLISION` | UTRs differing in their last two characters, text cut off | refuse |
+| `DECOY_CREDIT_SAME_AMOUNT` | a direct customer payment of the settled amount, same day | match the one that names Razorpay |
+| `TWO_RAZORPAY_CREDITS` | the same, but both credits name Razorpay | refuse |
+| `SUBSET_WITH_REFUND` | the only group that fits includes a refund | match that group |
+
+Three of the seven have a right answer and it must be found: a system
+that refused everything would score 100% on refusals and be useless.
 
 ### What the verifier checks
 
@@ -237,7 +281,8 @@ Bank line *N* in file order is `BNK-000N` in the answer key.
 common/           money, the working-day calendar, the rate card
 store/            the fact store: schema and queries
 ingest/           CSV -> validated rows -> facts
-match/            tier1_keys, tier2_rules, the index, certificates
+match/            tier1_keys, tier2_rules, tier3_subset, subsetsum, the index
+checks/           the date-aware fee check, over every row
 verifier/         the gate: six checks, and the reason checks
 outputs/          exception queue, journal drafts, run report
 eval/             scoring against the answer key
@@ -256,15 +301,16 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            168 tests, including the invariant, determinism and
-                  property-based attacks on the verifier
+tests/            195 tests, including the invariant, determinism,
+                  property-based attacks on the verifier, and both
+                  subset-sum backends held to the same answers
 ```
 
 ## Limits we state openly
 
-- Tiers 1 and 2 only. A credit whose UTR is unreadable *and* whose amount
-  is not unique in the date window is left unmatched on purpose; tier 3's
-  subset-sum is phase 3.
+- A credit whose UTR is unreadable, whose amount is not unique in the
+  date window, and whose lines cannot be rebuilt by a unique subset sum
+  is left unmatched on purpose.
 - A one-paisa difference is never matched. It is reported instead, which
   is the behaviour we want and the main reason the match rate is not
   higher.
