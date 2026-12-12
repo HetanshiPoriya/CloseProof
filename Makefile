@@ -33,7 +33,7 @@ data-all:
 	@for seed in 100 101 102 103 104; do \
 		for diff in easy medium hard; do \
 			$(PY) -m generator.generate --seed $$seed --n $(N) --days $(DAYS) \
-				--difficulty $$diff --out data/seed_$$seed_$$diff --quiet || exit 1; \
+				--difficulty $$diff --out data/seed_$${seed}_$${diff} --quiet || exit 1; \
 			echo "seed $$seed $$diff ok"; \
 		done; \
 	done
