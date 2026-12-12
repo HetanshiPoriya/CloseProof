@@ -17,7 +17,7 @@
     "average_trap_score": 100.0,
     "unknowns_total": 31,
     "rejected_total": 0,
-    "average_records_per_second": 3063.0,
+    "average_records_per_second": 3202.3,
     "audit_chains_intact": true
   },
   "seeds": [
@@ -25,7 +25,7 @@
       "seed": 100,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 0.526,
+      "seconds": 0.557,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -97,7 +97,7 @@
             "settlement:setl_0018"
           ],
           "explanation": "setl_0018 should pay 24819670 paise by the settlement formula, but BNK-0025 credits 24819669",
-          "expected": "planted GST_ON_EXEMPT_CARD (1.40)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0021",
@@ -141,7 +141,7 @@
             "settlement:setl_0042"
           ],
           "explanation": "setl_0042 should pay 16864475 paise by the settlement formula, but BNK-0056 credits 16864474",
-          "expected": "planted CAPTURE_DIFFERS_FROM_ORDER (92.00)"
+          "expected": "planted ROUNDING (0.01)"
         }
       ],
       "exceptions": 22,
@@ -229,14 +229,14 @@
       "match_rate": 93.33,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3028.5,
+      "records_per_second": 2860.0,
       "unknown_count": 4
     },
     {
       "seed": 101,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 0.513,
+      "seconds": 0.456,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -395,7 +395,7 @@
             "recon:adj_0001"
           ],
           "explanation": "setl_0006 should have paid 12077842 paise and no bank credit matches it",
-          "expected": "planted ADJUSTMENT (5,000.00)"
+          "expected": "planted on this settlement: ADJUSTMENT, DISPUTE_LOST_DEBIT, NARRATION_GARBLED, ROUNDING"
         }
       ],
       "exceptions": 26,
@@ -483,14 +483,14 @@
       "match_rate": 91.11,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3105.3,
+      "records_per_second": 3493.4,
       "unknown_count": 7
     },
     {
       "seed": 102,
       "difficulty": "hard",
       "records": 1596,
-      "seconds": 0.522,
+      "seconds": 0.464,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -564,7 +564,7 @@
             "settlement:setl_0005"
           ],
           "explanation": "setl_0005 should pay 11535684 paise by the settlement formula, but BNK-0006 credits 11535683",
-          "expected": "planted FEE_ON_REFUND (44.38)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0022",
@@ -589,7 +589,7 @@
             "settlement:setl_0009"
           ],
           "explanation": "setl_0009 should pay 6435610 paise by the settlement formula, but BNK-0012 credits 6435611",
-          "expected": "planted GST_ON_EXEMPT_CARD (5.64)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0023",
@@ -615,7 +615,7 @@
             "settlement:setl_0011"
           ],
           "explanation": "setl_0011 should pay 6478702 paise by the settlement formula, but BNK-0015 credits 6478701",
-          "expected": "planted GST_ON_EXEMPT_CARD (6.28)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0024",
@@ -646,7 +646,7 @@
             "settlement:setl_0018"
           ],
           "explanation": "setl_0018 should pay 39427458 paise by the settlement formula, but BNK-0029 credits 39427459",
-          "expected": "planted HOLIDAY_DELAY (0.00)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0025",
@@ -673,7 +673,7 @@
             "settlement:setl_0030"
           ],
           "explanation": "setl_0030 should pay 14087043 paise by the settlement formula, but BNK-0041 credits 14087044",
-          "expected": "planted CROSS_PERIOD_REFUND (1,930.00)"
+          "expected": "planted ROUNDING (0.01)"
         }
       ],
       "exceptions": 25,
@@ -761,14 +761,14 @@
       "match_rate": 88.89,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3057.5,
+      "records_per_second": 3439.7,
       "unknown_count": 7
     },
     {
       "seed": 103,
       "difficulty": "hard",
       "records": 1598,
-      "seconds": 0.563,
+      "seconds": 0.577,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -853,7 +853,7 @@
             "settlement:setl_0026"
           ],
           "explanation": "setl_0026 should pay 35903041 paise by the settlement formula, but BNK-0035 credits 35903042",
-          "expected": "planted FEE_RATE_MISMATCH (205.72)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0021",
@@ -872,7 +872,7 @@
             "settlement:setl_0035"
           ],
           "explanation": "setl_0035 should pay 3287357 paise by the settlement formula, but BNK-0047 credits 3287358",
-          "expected": "planted PARTIAL_REFUND (156.00)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0022",
@@ -983,14 +983,14 @@
       "match_rate": 93.33,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 2838.4,
+      "records_per_second": 2769.5,
       "unknown_count": 6
     },
     {
       "seed": 104,
       "difficulty": "hard",
       "records": 1590,
-      "seconds": 0.484,
+      "seconds": 0.461,
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -1067,7 +1067,7 @@
             "settlement:setl_0004"
           ],
           "explanation": "setl_0004 should pay 8898481 paise by the settlement formula, but BNK-0005 credits 8898480",
-          "expected": "planted CAPTURE_DIFFERS_FROM_ORDER (123.00)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0020",
@@ -1098,7 +1098,7 @@
             "settlement:setl_0011"
           ],
           "explanation": "setl_0011 should pay 8700541 paise by the settlement formula, but BNK-0015 credits 8700542",
-          "expected": "planted FEE_ON_REFUND (0.92)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0021",
@@ -1123,7 +1123,7 @@
             "settlement:setl_0015"
           ],
           "explanation": "setl_0015 should pay 3064340 paise by the settlement formula, but BNK-0020 credits 3064341",
-          "expected": "planted FEE_ON_REFUND (7.24)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0022",
@@ -1144,7 +1144,7 @@
             "settlement:setl_0033"
           ],
           "explanation": "setl_0033 should pay 8478442 paise by the settlement formula, but BNK-0043 credits 8478441",
-          "expected": "planted NARRATION_GARBLED (0.00)"
+          "expected": "planted ROUNDING (0.01)"
         },
         {
           "exc_id": "EXC-0023",
@@ -1167,7 +1167,7 @@
             "settlement:setl_0042"
           ],
           "explanation": "setl_0042 should pay 5612020 paise by the settlement formula, but BNK-0055 credits 5612019",
-          "expected": "planted FEE_RATE_MISMATCH (23.63)"
+          "expected": "planted ROUNDING (0.01)"
         }
       ],
       "exceptions": 23,
@@ -1255,7 +1255,7 @@
       "match_rate": 88.89,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3285.1,
+      "records_per_second": 3449.0,
       "unknown_count": 7
     }
   ]
