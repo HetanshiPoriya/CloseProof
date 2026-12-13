@@ -13,16 +13,15 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# The dependency list alone first, so a code change does not reinstall
-# the world.
-COPY pyproject.toml ./
-RUN python -m pip install --upgrade pip \
- && python -m pip install \
-      "pydantic>=2.7" "PyYAML>=6.0" "SQLAlchemy>=2.0" "ortools>=9.10" \
-      "fastapi>=0.115" "uvicorn[standard]>=0.30" "streamlit>=1.37" \
-      "pytest>=8.0" "hypothesis>=6.100" "httpx>=0.27"
-
 COPY . .
+
+# Installed from pyproject, with the same extras CI installs. The
+# dependencies used to be hand-listed here so that a code change would
+# not reinstall them; that saved a minute a build and left the image one
+# forgotten edit away from disagreeing with the project about what it
+# depends on. The slower layer is the honest one.
+RUN python -m pip install --upgrade pip \
+ && python -m pip install -e ".[dev,web]"
 
 # A batch to look at, so the dashboard is not empty on first start. It is
 # generated rather than committed: the generator is deterministic, so

@@ -425,3 +425,15 @@ One line per design choice, and why. Also our interview notes.
   also how the `docker compose up` claim was finally confirmed - that
   job passes, on a fresh machine, which is the only place it has ever
   been run.
+- **The image installs from `pyproject.toml`, not from a hand-written
+  list.** The dependencies were duplicated in the Dockerfile so that a
+  code change would not reinstall them. That saved about a minute a build
+  and left the image one forgotten edit away from disagreeing with the
+  project about what it depends on - the same shape of bug as the stale
+  batch, where two copies of a fact drifted apart. The slower layer is
+  the honest one.
+- **CI runs the evaluation and the test suite inside the image too.**
+  `docker compose run --rm eval` was documented as the way to reproduce
+  our numbers and had never been run. The claim a judge is handed is now
+  the claim CI checks: the image builds, reconciles, serves both screens,
+  scores a batch with zero wrong matches, and passes its own tests.

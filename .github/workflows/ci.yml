@@ -77,6 +77,14 @@ jobs:
           curl -fs http://localhost:8501/ > /dev/null
           docker rm -f ui
 
+      - name: the evaluation runs inside the image and still reports zero wrong
+        run: |
+          docker run --rm closeproof:latest \
+            python -m eval.score --seeds 100 101 --n 200 --difficulty medium
+
+      - name: the test suite passes inside the image
+        run: docker run --rm closeproof:latest python -m pytest -q
+
       - name: docker compose up brings both of them up together
         run: |
           docker compose up -d --wait api dashboard || docker compose up -d api dashboard
