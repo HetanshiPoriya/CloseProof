@@ -23,11 +23,15 @@ help:
 	@echo "make tamper                       what the verifier catches when files change"
 	@echo "make learn                        learn rules from the development seeds"
 	@echo "make eval-hard                    the same, on hard difficulty"
+	@echo "make exceptions                   write the full exception list"
+	@echo "make api                          the read API on :8000, docs at /docs"
+	@echo "make ui                           the dashboard on :8501"
+	@echo "make qa Q=\"...\"                   ask the last run a question"
 	@echo "make test                         run the test suite"
 	@echo "make clean                        remove generated data and outputs"
 
 install:
-	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m pip install -e ".[dev,web]"
 
 data:
 	$(PY) -m generator.generate --seed $(SEED) --n $(N) --days $(DAYS) \

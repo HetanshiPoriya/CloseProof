@@ -706,6 +706,20 @@ answer key's verdict beside each unknown.
 - With the verifier switched off, our own data produces no wrong match.
   The gate's value shows up when the files change underneath it, which
   `make tamper` measures, and in the property-based attacks.
+- **The exception queue cannot be approved or rejected from the
+  dashboard.** The design document's queue has those buttons; ours is
+  read-only, and filters, sorts and downloads instead. Approving a case
+  means writing a decision into the fact store from a browser, and we
+  would rather ship no write path than a half-checked one. The audit log
+  has a place for an approver already, so the shape is there when the
+  checks around it are.
+- The dashboard and the API show the **last run**, whichever batch that
+  was. There is no run history to browse, and no per-user login: this is
+  a reconciliation engine with screens on it, not a product.
+- The Docker image has been built and exercised by CI, not on the laptop
+  this was written on - there is no Docker daemon there. If
+  `docker compose up` fails for you, the `docker` job in CI is the
+  reference for what it should do.
 
 ## Honest reporting
 
