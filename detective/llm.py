@@ -164,6 +164,33 @@ class LLM:
         self.uses.append(use)
         return self._accept(raw, wanted, use)
 
+    def ask(self, prompt: str, purpose: str = "qa") -> str:
+        """One cached, temperature-zero answer, as plain text.
+
+        The Q&A uses this to have a sentence reworded. Nothing here
+        decides anything: the caller checks the answer before showing it,
+        and a model that is off or unreachable simply returns nothing.
+        """
+        if not self.enabled:
+            return ""
+        digest = hashlib.sha256(
+            f"{self.model}\n{prompt}".encode("utf-8")
+        ).hexdigest()
+        use = LLMUse(purpose, self.model, digest, cached=digest in self._cache)
+        if use.cached:
+            self.uses.append(use)
+            return self._cache[digest]
+        try:
+            raw = self._ask(prompt)
+        except Exception as problem:             # a model is never load-bearing
+            use.error = f"{type(problem).__name__}: {problem}"
+            self.uses.append(use)
+            return ""
+        self._cache[digest] = raw
+        self._write_cache()
+        self.uses.append(use)
+        return raw
+
     def _accept(self, raw: str, wanted: list[str], use: LLMUse) -> dict[str, str]:
         try:
             answer = json.loads(raw)
