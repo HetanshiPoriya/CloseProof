@@ -74,3 +74,6 @@ api:            ## run the read API on http://localhost:8000 (docs at /docs)
 
 qa:             ## ask the last run a question: make qa Q="why did I get 48,820?"
 	$(PY) -m qa $(Q)
+
+ui:             ## run the dashboard on http://localhost:8501
+	$(PY) -m streamlit run ui/app.py
