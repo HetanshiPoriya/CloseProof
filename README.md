@@ -15,7 +15,8 @@ The design document is in [CloseProof design document.md](CloseProof%20design%20
 docker compose up -d            # API on :8000 (Swagger at /docs), dashboard on :8501
 make data SEED=100 N=500        # plant a batch
 make run                        # reconcile it
-make eval                       # score five systems on seeds 100-104
+make eval                       # score it on seeds 100-104 against the answer keys
+make baselines                  # and every other system, on the same data
 ```
 
 The results those commands reproduce are in the next section, and every
@@ -52,7 +53,7 @@ make learn                          # learn rules from the development seeds
 make api                            # the read API on :8000, Swagger at /docs
 make ui                             # the dashboard on :8501
 make qa Q="why did I get 48,820?"   # ask the last run a question
-make test                           # 296 tests
+make test                           # 300 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
@@ -66,20 +67,21 @@ is the second column.
 
 | | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
 | --- | --- | --- | --- | --- | --- |
-| average | **100.00%** | **0** | 100% | 6 | 4,070 |
-| worst seed | 100.00% | **0** | 100% | 2 | 3,694 |
-| hard difficulty | 96.45% | **0** | 100% | 28 | 3,321 |
-| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 5,277 |
+| average | **100.00%** | **0** | 100% | 6 | 949 |
+| worst seed | 100.00% | **0** | 100% | 3 | 971 |
+| hard difficulty | 96.45% | **0** | 100% | 28 | 710 |
+| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 2,161 |
 | trap set | - | **0** | **100%** | - | - |
 
-Read the last column loosely and the rest exactly. Records per second
-swings by a factor of six on one laptop depending on what else is
-running - these figures are from an idle machine, and the same runs
-measured 506 to 714 under load. The other four columns do not move:
-the subset-sum search is bounded by a node budget rather than a clock,
-so a slow machine reaches the same verdict as a fast one instead of
-quietly losing matches. That is the one trade in here made deliberately
-against speed; DECISIONS.md says why.
+Read the last column loosely and the rest exactly. Across repeated runs
+of these same seeds on one laptop, records per second ranged from about
+300 to 5,300 depending on what else was running; the figures above are
+whatever the committed run measured. **The other four columns did not
+move at all** across every one of those runs, because the subset-sum
+search is bounded by a node budget rather than a clock, so a loaded
+machine reaches the same verdict as an idle one instead of quietly
+losing matches. That is the one trade in here made deliberately against
+speed; DECISIONS.md says why.
 
 Every one of the 6 remaining unknowns on medium is a bank credit that
 genuinely is not a Razorpay settlement - the shop's other income, which
@@ -94,20 +96,24 @@ All 14 reason codes are now diagnosed, and on the five reporting seeds at
 
 | Reason code | Named correctly |
 | --- | --- |
-| `CROSS_PERIOD_REFUND` | 10 / 10 |
-| `FEE_ON_REFUND` | 11 / 11 |
-| `PARTIAL_REFUND` | 8 / 8 |
-| `GST_ON_EXEMPT_CARD` | 10 / 10 |
-| `FEE_RATE_MISMATCH` | 20 / 20 |
-| `DISPUTE_LOST_DEBIT` | 15 / 15 |
 | `ON_HOLD_DEFERRED` | 26 / 26 |
+| `FEE_RATE_MISMATCH` | 20 / 20 |
+| `DUPLICATE_ORDER` | 16 / 16 |
+| `ROUNDING` | 16 / 16 |
+| `DISPUTE_LOST_DEBIT` | 15 / 15 |
 | `ADJUSTMENT` | 14 / 14 |
 | `ORPHAN_PAYMENT` | 13 / 13 |
-| `DUPLICATE_ORDER` | 16 / 16 |
+| `FEE_ON_REFUND` | 11 / 11 |
 | `CAPTURE_DIFFERS_FROM_ORDER` | 11 / 11 |
 | `HOLIDAY_DELAY` | 11 / 11 |
-| `ROUNDING` | 16 / 16 |
-| `NARRATION_GARBLED` | 7 / 7 |
+| `NARRATION_GARBLED` | 11 / 11 |
+| `CROSS_PERIOD_REFUND` | 10 / 10 |
+| `GST_ON_EXEMPT_CARD` | 10 / 10 |
+| `PARTIAL_REFUND` | 8 / 8 |
+
+All 192 of them, on medium. Every figure in this table is recomputed by
+`make eval` into [eval/results/](eval/results/); none of it is typed in
+by hand.
 
 No reason code was ever named wrongly, on either difficulty: a diagnosis
 is either proved or withheld.
@@ -546,7 +552,7 @@ config/
   holidays.yaml   bank holidays
 docs/
   architecture.svg  the diagram, as an image
-tests/            296 tests, including the invariant, determinism,
+tests/            300 tests, including the invariant, determinism,
                   property-based attacks on the verifier, both
                   subset-sum backends held to the same answers, and
                   every dashboard screen rendered
@@ -677,7 +683,7 @@ python -m eval.exception_list --all
 
 The full queue from the same runs that produced the published numbers,
 rather than a summary of it:
-[exceptions_medium_500.md](eval/results/exceptions_medium_500.md) (200
+[exceptions_medium_500.md](eval/results/exceptions_medium_500.md) (204
 exceptions, 6 unknowns) and
 [exceptions_hard_500.md](eval/results/exceptions_hard_500.md) (303
 exceptions, 28 unknowns), with every row in the matching `.csv` and the

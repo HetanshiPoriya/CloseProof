@@ -21,7 +21,8 @@ been written.
 docker compose up -d            # API on :8000 (docs at /docs), dashboard on :8501
 make data SEED=100 N=500        # plant a batch
 make run                        # reconcile it
-make eval                       # score five systems on seeds 100-104
+make eval                       # score it on seeds 100-104 against the answer keys
+make baselines                  # and every other system, on the same data
 ```
 
 Then, to attack it:

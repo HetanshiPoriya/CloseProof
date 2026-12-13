@@ -386,3 +386,27 @@ One line per design choice, and why. Also our interview notes.
   SUBMISSION.md ticks nothing on the strength of having been written:
   the script and shot list are in VIDEO.md, and recording needs a person
   at a screen.
+- **A batch is stale unless the generator's own source hashes the same.**
+  `_is_current` compared `GENERATOR_VERSION` and nothing else, so a
+  cached batch for seed 100 was scored for a whole phase while the chaos
+  modules had moved on underneath it without a version bump: the batch
+  said 1.2, the generator said 1.2, and the two were different data. It
+  was caught by reconciling a clean `git clone` and finding its bank
+  statement differed from ours for the same seed. The answer key now
+  carries `source_fingerprint()` - a hash of the generator's code and of
+  the rate card and holiday list it reads - and either stamp differing
+  regenerates the batch. `config/rules.yaml` and the learned rules are
+  deliberately not in it: they say how CloseProof matches the data, not
+  what the data is. A check nobody has to remember to update is worth
+  more than one they do.
+  The headline numbers survived it - 100.00% on medium, 96.45% on hard,
+  zero wrong matches, the same 6 and 28 unknowns - but the per-seed split
+  moved and the per-reason-code table was out of date, which is the kind
+  of error that gets found by someone else if it is not found here.
+- **Every scored batch gets its own SQLite file.** They shared the
+  default store, so `make eval` in one window and `make test` in another
+  collided on a certificate id, and a run that read a store another
+  process was emptying failed with "the verifier and the fee check
+  disagree" - an internal consistency assertion firing for an external
+  reason. The assertion was right to fire; the two runs should never have
+  been in the same file.

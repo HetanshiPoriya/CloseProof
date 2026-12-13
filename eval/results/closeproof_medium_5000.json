@@ -15,7 +15,7 @@
     "learned_labels_total": 0,
     "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 5276.8,
+    "average_records_per_second": 2160.6,
     "matches_by_tier": {
       "tier1": 10038,
       "tier2": 1,
@@ -28,7 +28,7 @@
       "seed": 100,
       "difficulty": "medium",
       "records": 15081,
-      "seconds": 2.858,
+      "seconds": 6.98,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -154,7 +154,7 @@
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 5276.8,
+      "records_per_second": 2160.6,
       "unknown_count": 0
     }
   ]

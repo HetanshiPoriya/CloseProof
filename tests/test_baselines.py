@@ -162,3 +162,17 @@ def test_the_table_row_reports_what_it_measured(small_batch, tmp_path_factory):
     assert row["ran"] is True
     assert row["wrong_matches"] == 0
     assert row["planted"] >= row["diagnosed"] > 0
+
+
+def test_two_scored_batches_do_not_share_a_database(tmp_path, small_batch):
+    """`make eval` in one window and `make test` in another used to
+    collide on a certificate id. Each scored batch now gets its own."""
+    from eval.score import score_batch
+
+    first = score_batch(small_batch.out, out_dir=tmp_path / "one")
+    second = score_batch(small_batch.out, out_dir=tmp_path / "two")
+
+    assert (tmp_path / "one" / "facts.db").exists()
+    assert (tmp_path / "two" / "facts.db").exists()
+    assert first.wrong_matches == second.wrong_matches == 0
+    assert first.match_rate == second.match_rate

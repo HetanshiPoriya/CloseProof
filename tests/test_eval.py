@@ -82,3 +82,49 @@ def test_the_score_serialises_for_the_results_file(scored):
     assert data["wrong_matches"] == 0
     assert data["links"]["settlement->bank_credit"]["match_rate"] == scored.match_rate
     assert data["unknown_count"] == len(scored.unknowns)
+
+
+# --------------------------------------------- a cached batch must be current
+
+
+def test_a_batch_is_current_only_if_the_generator_has_not_moved(tmp_path):
+    """The version alone was not enough: a cached seed-100 batch was
+    scored for a whole phase while the generator had changed underneath
+    it without a version bump. The fingerprint catches that."""
+    import json
+
+    from eval.score import _is_current
+    from generator import GENERATOR_VERSION, source_fingerprint
+
+    batch = tmp_path / "batch"
+    batch.mkdir()
+    key = batch / "answer_key.json"
+
+    def write(stamp: dict) -> None:
+        key.write_text(json.dumps({"generator": stamp}), encoding="utf-8")
+
+    write({"version": GENERATOR_VERSION, "fingerprint": source_fingerprint()})
+    assert _is_current(batch)
+
+    write({"version": GENERATOR_VERSION})                  # the old stamp
+    assert not _is_current(batch)
+
+    write({"version": GENERATOR_VERSION, "fingerprint": "deadbeefcafe"})
+    assert not _is_current(batch)
+
+    write({"version": "0.1", "fingerprint": source_fingerprint()})
+    assert not _is_current(batch)
+
+
+def test_the_fingerprint_is_stable_and_machine_independent():
+    from generator import source_fingerprint
+
+    assert source_fingerprint() == source_fingerprint()
+    assert len(source_fingerprint()) == 12
+
+
+def test_every_generated_batch_stamps_its_fingerprint(answer_key):
+    from generator import GENERATOR_VERSION, source_fingerprint
+
+    assert answer_key["generator"]["version"] == GENERATOR_VERSION
+    assert answer_key["generator"]["fingerprint"] == source_fingerprint()

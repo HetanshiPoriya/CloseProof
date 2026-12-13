@@ -19,7 +19,7 @@
     "learned_labels_total": 0,
     "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 3320.8,
+    "average_records_per_second": 709.6,
     "matches_by_tier": {
       "tier1": 5156,
       "tier2": 8,
@@ -32,7 +32,7 @@
       "seed": 100,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 0.407,
+      "seconds": 5.362,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -229,14 +229,14 @@
       "match_rate": 95.56,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3914.0,
+      "records_per_second": 297.1,
       "unknown_count": 3
     },
     {
       "seed": 101,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 0.979,
+      "seconds": 2.918,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -440,14 +440,14 @@
       "match_rate": 91.11,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 1627.2,
+      "records_per_second": 545.9,
       "unknown_count": 7
     },
     {
       "seed": 102,
       "difficulty": "hard",
       "records": 1596,
-      "seconds": 0.398,
+      "seconds": 2.63,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -629,14 +629,14 @@
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 4010.1,
+      "records_per_second": 606.8,
       "unknown_count": 5
     },
     {
       "seed": 103,
       "difficulty": "hard",
       "records": 1598,
-      "seconds": 0.537,
+      "seconds": 2.779,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -807,14 +807,14 @@
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 2975.8,
+      "records_per_second": 575.0,
       "unknown_count": 4
     },
     {
       "seed": 104,
       "difficulty": "hard",
       "records": 1590,
-      "seconds": 0.39,
+      "seconds": 1.044,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -1049,7 +1049,7 @@
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 4076.9,
+      "records_per_second": 1523.0,
       "unknown_count": 9
     }
   ]

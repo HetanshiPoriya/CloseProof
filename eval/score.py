@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from common.money import rupees
-from generator import GENERATOR_VERSION
+from generator import GENERATOR_VERSION, source_fingerprint
 from generator.chaos import REASON_CODES
 from generator.config import GenConfig
 from generator.generate import generate
@@ -111,10 +111,24 @@ def score_batch(
     out_dir: str | Path | None = None,
     setup: Setup = FULL,
 ) -> SeedScore:
-    """Reconcile a batch and score the result against its answer key."""
+    """Reconcile a batch and score the result against its answer key.
+
+    Each scored batch gets its own SQLite file beside its outputs. They
+    used to share the default store, and two runs at once - `make eval`
+    in one window and `make test` in another - would collide on a
+    certificate id and fail with a constraint error that said nothing
+    about what had happened.
+    """
     batch = Path(batch_dir)
     truth = Truth.load(batch)
-    report, store, queue, _journal = reconcile(batch, out_dir=out_dir, setup=setup)
+    db_url = None
+    if out_dir is not None:
+        facts = Path(out_dir) / "facts.db"
+        facts.parent.mkdir(parents=True, exist_ok=True)
+        db_url = f"sqlite+pysqlite:///{facts.as_posix()}"
+    report, store, queue, _journal = reconcile(
+        batch, out_dir=out_dir, db_url=db_url, setup=setup
+    )
     matches = store.matches()
     key = json.loads((batch / "answer_key.json").read_text(encoding="utf-8"))
 
@@ -344,7 +358,9 @@ def _batch_for(seed: int, n: int, difficulty: str, days: int) -> Path:
 
     A batch left over from an older generator is made again: scoring
     against a stale answer key would report numbers for data we no longer
-    produce.
+    produce. "Older" means either a different version or a different
+    source fingerprint, because a change to the generator that nobody
+    versioned is exactly the one that slips through.
     """
     out = Path("data") / f"seed_{seed}_{difficulty}_{n}"
     if not _is_current(out):
@@ -367,7 +383,11 @@ def _is_current(batch: Path) -> bool:
         key = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return False
-    return key.get("generator", {}).get("version") == GENERATOR_VERSION
+    stamp = key.get("generator", {})
+    return (
+        stamp.get("version") == GENERATOR_VERSION
+        and stamp.get("fingerprint") == source_fingerprint()
+    )
 
 
 def run_eval(

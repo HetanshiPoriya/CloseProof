@@ -23,7 +23,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import GENERATOR_VERSION
+from . import GENERATOR_VERSION, source_fingerprint
 from .config import GenConfig
 from .context import GenContext
 from .models import BankLine, Order, Payment, ReconRow, Settlement
@@ -380,6 +380,7 @@ class TrapSetBuilder:
             "generator": {
                 "name": "closeproof-trapset",
                 "version": GENERATOR_VERSION,
+                "fingerprint": source_fingerprint(),
             },
             "seed": SEED,
             "config": self.cfg.to_json(),

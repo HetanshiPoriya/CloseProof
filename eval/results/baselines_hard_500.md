@@ -2,12 +2,12 @@
 
 | System | Match rate | Wrong matches | Reasons named | Wrongly named | Trap score | Unknowns | Refused by the gate | Records/s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `rules_only` | 76.89% | **0** | 97 / 289 | 0 | 100% | 56 | 0 | 1153 |
-| `no_detective` | 89.33% | **0** | 97 / 289 | 0 | 100% | 44 | 0 | 1165 |
-| `no_verifier` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 1045 |
+| `rules_only` | 76.89% | **0** | 97 / 289 | 0 | 100% | 56 | 0 | 1903 |
+| `no_detective` | 89.33% | **0** | 97 / 289 | 0 | 100% | 44 | 0 | 1283 |
+| `no_verifier` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 1499 |
 | `llm_only` | not run | - | - | - | - | - | - | - |
-| `closeproof` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 818 |
-| `closeproof_llm_words` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 1329 |
+| `closeproof` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 990 |
+| `closeproof_llm_words` | 96.45% | **0** | 275 / 289 | 0 | 100% | 28 | 0 | 2387 |
 
 ## What each system is
 

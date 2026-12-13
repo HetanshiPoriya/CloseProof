@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from . import GENERATOR_VERSION
+from . import GENERATOR_VERSION, source_fingerprint
 from .chaos import REASON_CODES
 from .context import GenContext
 
@@ -212,6 +212,7 @@ def build(ctx: GenContext, unplanted: list[str]) -> dict:
         "generator": {
             "name": "closeproof-generator",
             "version": GENERATOR_VERSION,
+            "fingerprint": source_fingerprint(),
         },
         "seed": ctx.cfg.seed,
         "config": ctx.cfg.to_json(),
