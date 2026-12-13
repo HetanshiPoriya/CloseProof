@@ -14,6 +14,12 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "hypothesis>=6.100",
+    "httpx>=0.27",
+]
+web = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "streamlit>=1.37",
 ]
 
 [build-system]
@@ -32,6 +38,12 @@ packages = [
     "checks",
     "verifier",
     "outputs",
+    "detective",
+    "detective.leaks",
+    "learn",
+    "qa",
+    "api",
+    "ui",
     "eval",
 ]
 

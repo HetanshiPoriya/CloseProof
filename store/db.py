@@ -365,6 +365,24 @@ class FactStore:
                 ],
             )
 
+    def runs(self) -> list[dict]:
+        """Every run against this store, oldest first, with its totals."""
+        table = TABLES["runs"]
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(table).order_by(table.c.started_at))
+            out = []
+            for row in rows:
+                record = dict(row._mapping)
+                record["started_at"] = (
+                    None if record["started_at"] is None else str(record["started_at"])
+                )
+                record["finished_at"] = (
+                    None if record["finished_at"] is None else str(record["finished_at"])
+                )
+                record["totals"] = dict(record["totals"] or {})
+                out.append(record)
+            return out
+
     def finish_run(self, run_id: str, totals: dict) -> None:
         table = TABLES["runs"]
         with self.engine.begin() as conn:

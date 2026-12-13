@@ -9,7 +9,7 @@ DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
 BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all run eval eval-hard trapset baselines tamper learn test clean
+.PHONY: help install data data-all run eval eval-hard trapset baselines tamper learn api ui qa test clean
 
 help:
 	@echo "make install                      install dependencies"
@@ -68,3 +68,9 @@ test:
 
 clean:
 	rm -rf data/seed_* out .pytest_cache closeproof.db
+
+api:            ## run the read API on http://localhost:8000 (docs at /docs)
+	$(PY) -m uvicorn api.app:app --host 0.0.0.0 --port 8000
+
+qa:             ## ask the last run a question: make qa Q="why did I get 48,820?"
+	$(PY) -m qa $(Q)
