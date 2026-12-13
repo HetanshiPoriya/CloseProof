@@ -9,7 +9,19 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 6 of 7, and submittable
+## What a judge runs
+
+```bash
+docker compose up -d            # API on :8000 (Swagger at /docs), dashboard on :8501
+make data SEED=100 N=500        # plant a batch
+make run                        # reconcile it
+make eval                       # score five systems on seeds 100-104
+```
+
+The results those commands reproduce are in the next section, and every
+figure in them is committed under [eval/results/](eval/results/).
+
+## Status: phase 7 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
@@ -19,7 +31,7 @@ The design document is in [CloseProof design document.md](CloseProof%20design%20
 | 4 | Gap detective | **done** |
 | 5 | Baselines and full evaluation | **done** |
 | 6 | Rule learner | **done** |
-| 7 | Dashboard, Q&A, README and video | next |
+| 7 | Dashboard, Q&A, README and video | **done**, except the video, which needs a person at a screen ([VIDEO.md](VIDEO.md)) |
 
 The design document calls the project submittable after phase 2, and it
 is: CloseProof reconciles a batch end to end, proves every match with a
@@ -29,7 +41,7 @@ and lists what it could not explain.
 ## Run it
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,web]"
 make data SEED=100 N=500            # make a planted batch
 make run BATCH=data/seed_100        # reconcile it
 make eval                           # score seeds 100-104 against the answer keys
@@ -37,12 +49,15 @@ make trapset                        # score the decoys on their own
 make baselines                      # the same data, every system, one table
 make tamper                         # what the verifier catches when a file changes
 make learn                          # learn rules from the development seeds
-make test                           # 251 tests
+make api                            # the read API on :8000, Swagger at /docs
+make ui                             # the dashboard on :8501
+make qa Q="why did I get 48,820?"   # ask the last run a question
+make test                           # 296 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
 `python -m run`, `python -m eval.score`, `python -m eval.baselines`,
-`python -m eval.tamper`, `python -m learn`, `python -m pytest`.
+`python -m eval.tamper`, `python -m learn`, `python -m qa`, `python -m pytest`.
 
 ## Results
 
@@ -51,17 +66,20 @@ is the second column.
 
 | | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
 | --- | --- | --- | --- | --- | --- |
-| average | **100.00%** | **0** | 100% | 6 | 714 |
-| worst seed | 100.00% | **0** | 100% | 2 | 666 |
-| hard difficulty | 96.45% | **0** | 100% | 28 | 506 |
-| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 1,555 |
+| average | **100.00%** | **0** | 100% | 6 | 4,070 |
+| worst seed | 100.00% | **0** | 100% | 2 | 3,694 |
+| hard difficulty | 96.45% | **0** | 100% | 28 | 3,321 |
+| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 5,277 |
 | trap set | - | **0** | **100%** | - | - |
 
-Those records-per-second figures are lower than phase 3 reported, and
-deliberately: the subset-sum search no longer stops on a wall clock, so
-a slow machine now gives the same verdict as a fast one instead of
-quietly losing matches. Reproducibility was worth the throughput; see
-DECISIONS.md.
+Read the last column loosely and the rest exactly. Records per second
+swings by a factor of six on one laptop depending on what else is
+running - these figures are from an idle machine, and the same runs
+measured 506 to 714 under load. The other four columns do not move:
+the subset-sum search is bounded by a node budget rather than a clock,
+so a slow machine reaches the same verdict as a fast one instead of
+quietly losing matches. That is the one trade in here made deliberately
+against speed; DECISIONS.md says why.
 
 Every one of the 6 remaining unknowns on medium is a bank credit that
 genuinely is not a Razorpay settlement - the shop's other income, which
@@ -487,6 +505,17 @@ detective/        the gap detective
   llm.py          the only place a model is called, and all it may do
   detective.py    frame, gather, solve, prove
 outputs/          exception queue, journal drafts, run report
+api/              the read API: typed GET endpoints, and the Q&A
+  models.py       what every endpoint promises to return
+  app.py          the endpoints; nothing here can change a fact
+ui/               the dashboard
+  format.py       the tables and the wording, with no Streamlit in it
+  app.py          five screens over the last run
+qa/               the settlement Q&A
+  index.py        what the Q&A is allowed to look at
+  ask.py          a question in, a certificate or a refusal out
+  ground.py       the grounding gate: money in a sentence, checked
+  wording.py      a model may reword an answer, not change it
 learn/            the rule learner: observe, propose, backtest, shadow
   observe.py      what past batches actually contained
   propose.py      candidates, as data, in the rule schema
@@ -515,10 +544,144 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            251 tests, including the invariant, determinism,
-                  property-based attacks on the verifier, and both
-                  subset-sum backends held to the same answers
+docs/
+  architecture.svg  the diagram, as an image
+tests/            296 tests, including the invariant, determinism,
+                  property-based attacks on the verifier, both
+                  subset-sum backends held to the same answers, and
+                  every dashboard screen rendered
+Dockerfile        one image: API, dashboard, evaluation, tests
+docker-compose.yml  `docker compose up` brings both screens up
+VIDEO.md          the five-minute script and shot list
+SUBMISSION.md     the checklist, with what is not done marked
 ```
+
+## The architecture, in one picture
+
+![CloseProof architecture](docs/architecture.svg)
+
+The shape of it is the argument: the match engine and the detective only
+ever *propose*, and a separate verifier with no AI in it re-checks every
+claim against the rows. A certificate carries no amounts - only which
+fact, which field, which sign - so a proposer cannot hand the verifier a
+number to trust.
+
+## The screens
+
+```bash
+make ui          # or: streamlit run ui/app.py
+```
+
+- **Overview** - the run's own totals, matches by tier and by link,
+  exceptions by reason, and the honest unknowns in full. They are on the
+  first screen rather than behind a filter, because a reconciliation that
+  hides them is not finished.
+- **Exception queue** - filter by reason, status or amount, and download
+  what you filtered as CSV.
+- **Certificate** - the equation, one term per row, each with the file,
+  line number and row hash it came from, and a line saying whether the
+  terms add up.
+- **Rules** - what the learner proposed, what its backtests found, and
+  whether it is live, in shadow or retired. The audit chain is on this
+  screen too.
+- **Q&A** - the chat box, below.
+
+## The read API
+
+```bash
+make api         # Swagger at http://localhost:8000/docs
+```
+
+Every amount leaves as integer paise with a rupee string beside it, and
+no endpoint can change a fact - a test asserts the only non-GET route in
+the whole API is the Q&A, which writes nothing either.
+
+The endpoint worth opening is `GET /certificates/{cert_id}`:
+
+```json
+{
+  "cert_id": "CERT-0001",
+  "claim": "payment pay_0001 pays order order_0001",
+  "target_paise": 100000,
+  "terms": [
+    {
+      "fact_id": "payment:pay_0001", "field": "amount", "sign": 1,
+      "paise": 100000, "amount_inr": "1,000.00",
+      "file": "payments.csv", "row_no": 1,
+      "row_hash": "890a6787da22cebd..."
+    }
+  ],
+  "terms_total_paise": 100000,
+  "balances": true
+}
+```
+
+The file and line number are there so a judge can open the CSV and check
+the arithmetic by hand. A test walks every accepted certificate in a run
+out through the API and asserts it balances, which is a second opinion
+on the verifier rather than a copy of its answer.
+
+## Settlement Q&A
+
+```bash
+make qa Q="what happened with DIAG-0007?"
+```
+
+```text
+Q  what happened with DIAG-0007?
+A  [ANSWERED] the gap between the shop's books and bank credit
+   bank:BNK-0010 is explained by CAPTURE_DIFFERS_FROM_ORDER, and the
+   verifier accepted it (DIAG-0007, detective, detective). INR
+   1,614,967.21 is accounted for by 288 row(s) ... CAPTURE_DIFFERS_FROM_
+   ORDER: setl_0002 differs by INR 72.00 because the amount captured is
+   not the amount the order was raised for (recon:pay_0155,
+   order:order_0155). Suggested action: Check the discount or coupon on
+   this order and write the order down to the captured amount.
+```
+
+The design document asks for a chat box where a model may only answer
+from certificates, through a `get_certificate` tool. CloseProof goes one
+step further: **the answer is not written by a model at all.** It is
+assembled from the certificate's own terms, with every amount read back
+from the facts the way the verifier reads them. A question no
+certificate covers is told so:
+
+```text
+Q  Why did I get 48,820 on 5 Dec instead of 50,000?
+A  [NO_CERTIFICATE] No certificate covers INR 48,820.00, INR 50,000.00.
+   That means this run either never saw that row, or saw it and could
+   not prove anything about it - in which case it is in the exception
+   queue rather than matched. I will not answer from anything else.
+```
+
+A model, where one is configured, may only reword an answer, and the
+rewrite goes through a grounding gate: every amount in it must be one
+the cited certificate can account for, and the certificate id must
+survive. A model that writes a nicer sentence gets used; a model that
+writes a bigger number gets thrown away and the plain answer stands.
+
+```text
+the rewrite contains amounts the certificate cannot account for: 999999.0
+```
+
+That is the AccountingBench failure - a number invented to make the
+story balance - caught by a regular expression and a set of integers,
+and a test asserts the property over every accepted certificate in a
+run.
+
+## Every exception, committed
+
+```bash
+python -m eval.exception_list --all
+```
+
+The full queue from the same runs that produced the published numbers,
+rather than a summary of it:
+[exceptions_medium_500.md](eval/results/exceptions_medium_500.md) (200
+exceptions, 6 unknowns) and
+[exceptions_hard_500.md](eval/results/exceptions_hard_500.md) (303
+exceptions, 28 unknowns), with every row in the matching `.csv` and the
+answer key's verdict beside each unknown.
 
 ## Limits we state openly
 

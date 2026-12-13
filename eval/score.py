@@ -379,7 +379,11 @@ def run_eval(
     scores = [
         score_batch(
             _batch_for(seed, n, difficulty, days),
-            out_dir=Path("out") / f"eval_seed_{seed}_{difficulty}",
+            # The record count belongs in the name: without it a
+            # 5,000-record run silently overwrote the 500-record one,
+            # and the committed exception list was rebuilt from the
+            # wrong run.
+            out_dir=Path("out") / f"eval_seed_{seed}_{difficulty}_{n}",
         )
         for seed in seeds
     ]

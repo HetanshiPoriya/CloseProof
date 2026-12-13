@@ -4,8 +4,8 @@ Seeds [100], 5000 records, medium difficulty.
 
 | Seed | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
 | --- | --- | --- | --- | --- | --- |
-| 100 | 100.00% | 0 | 100% | 0 | 1975 |
-| **average** | **100.00%** | **0** | **100%** | **0** | **1975** |
+| 100 | 100.00% | 0 | 100% | 0 | 5277 |
+| **average** | **100.00%** | **0** | **100%** | **0** | **5277** |
 | worst (seed 100) | 100.00% | | | | |
 
 Learned labels: 0 credits were named as income from outside Razorpay by a learned rule, 0 of them wrongly.

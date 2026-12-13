@@ -9,7 +9,7 @@ DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
 BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all run eval eval-hard trapset baselines tamper learn api ui qa test clean
+.PHONY: help install data data-all run eval eval-hard trapset baselines tamper learn api ui qa exceptions test clean
 
 help:
 	@echo "make install                      install dependencies"
@@ -77,3 +77,6 @@ qa:             ## ask the last run a question: make qa Q="why did I get 48,820?
 
 ui:             ## run the dashboard on http://localhost:8501
 	$(PY) -m streamlit run ui/app.py
+
+exceptions:     ## write the full exception list of the published runs
+	$(PY) -m eval.exception_list --all

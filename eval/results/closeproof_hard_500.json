@@ -19,7 +19,7 @@
     "learned_labels_total": 0,
     "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 505.9,
+    "average_records_per_second": 3320.8,
     "matches_by_tier": {
       "tier1": 5156,
       "tier2": 8,
@@ -32,7 +32,7 @@
       "seed": 100,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 4.61,
+      "seconds": 0.407,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -225,18 +225,18 @@
         "true_gap_paise": 14839305
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_100_hard",
+      "out_dir": "out\\eval_seed_100_hard_500",
       "match_rate": 95.56,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 345.6,
+      "records_per_second": 3914.0,
       "unknown_count": 3
     },
     {
       "seed": 101,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 5.206,
+      "seconds": 0.979,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -436,18 +436,18 @@
         "true_gap_paise": 33873470
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_101_hard",
+      "out_dir": "out\\eval_seed_101_hard_500",
       "match_rate": 91.11,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 306.0,
+      "records_per_second": 1627.2,
       "unknown_count": 7
     },
     {
       "seed": 102,
       "difficulty": "hard",
       "records": 1596,
-      "seconds": 2.956,
+      "seconds": 0.398,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -625,18 +625,18 @@
         "true_gap_paise": 17526429
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_102_hard",
+      "out_dir": "out\\eval_seed_102_hard_500",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 539.9,
+      "records_per_second": 4010.1,
       "unknown_count": 5
     },
     {
       "seed": 103,
       "difficulty": "hard",
       "records": 1598,
-      "seconds": 3.457,
+      "seconds": 0.537,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -803,18 +803,18 @@
         "true_gap_paise": 10462426
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_103_hard",
+      "out_dir": "out\\eval_seed_103_hard_500",
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 462.3,
+      "records_per_second": 2975.8,
       "unknown_count": 4
     },
     {
       "seed": 104,
       "difficulty": "hard",
       "records": 1590,
-      "seconds": 1.816,
+      "seconds": 0.39,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -1045,11 +1045,11 @@
         "true_gap_paise": 22289106
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_104_hard",
+      "out_dir": "out\\eval_seed_104_hard_500",
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 875.6,
+      "records_per_second": 4076.9,
       "unknown_count": 9
     }
   ]

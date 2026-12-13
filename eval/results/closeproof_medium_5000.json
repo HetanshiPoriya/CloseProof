@@ -15,7 +15,7 @@
     "learned_labels_total": 0,
     "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 1975.2,
+    "average_records_per_second": 5276.8,
     "matches_by_tier": {
       "tier1": 10038,
       "tier2": 1,
@@ -28,7 +28,7 @@
       "seed": 100,
       "difficulty": "medium",
       "records": 15081,
-      "seconds": 7.635,
+      "seconds": 2.858,
       "system": "closeproof",
       "links": {
         "order->payment": {
@@ -150,11 +150,11 @@
         "true_gap_paise": 65261311
       },
       "audit_chain_intact": true,
-      "out_dir": "out\\eval_seed_100_medium",
+      "out_dir": "out\\eval_seed_100_medium_5000",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 1975.2,
+      "records_per_second": 5276.8,
       "unknown_count": 0
     }
   ]

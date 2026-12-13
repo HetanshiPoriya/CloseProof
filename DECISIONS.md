@@ -328,3 +328,61 @@ One line per design choice, and why. Also our interview notes.
   Reporting both as AMBIGUOUS costs two extra solves per gap and keeps
   the promise that CloseProof does not guess, so the slower version is
   the one that shipped.
+
+## Phase 7: dashboard, API, Q&A, and the submission
+
+- **The Q&A does not let a model write the answer.** The design document
+  asks for a chat box where the model may only answer from certificates
+  through a `get_certificate` tool. We went further and took the pen off
+  it: the answer is assembled from the certificate's own terms, with
+  every amount read back from the facts, and a model may only reword
+  what is already true. A tool that fetches certificates still leaves
+  the model holding the sentence, and the sentence is where an invented
+  number would go.
+- **The rewrite passes a grounding gate.** Every amount in a reworded
+  answer must be one the cited certificate can account for, and the
+  certificate id must survive. Reading money out of English is
+  deliberately generous: a gate that misses an amount lets an invention
+  through, while a false alarm only costs us the model's wording. Dates,
+  percentages, row ids and counts of rows are masked first, which is why
+  `RCPT-2026-0015` is not read as 2,026 rupees.
+- **An exception's own wording is grounded, and its suggested action
+  too.** Those sentences were written by the verifier from the rate card
+  and the rows, so quoting "55665 paise in fee" or "payments of INR
+  2,000 or less" invents nothing. Scoping the gate this way was the
+  difference between a gate that is honest and one that is theatre.
+- **The dashboard reads the fact store, not the API.** The two run
+  beside each other and a second hop would only add a way for them to
+  disagree about what a run found.
+- **The API is read-only, and a test holds it to that.** It walks
+  `/openapi.json` and asserts the only non-GET route in the whole app is
+  the Q&A, which writes nothing either. An API over a ledger should not
+  be one careless commit away from an edit endpoint.
+- **A certificate comes out of the API with the file, line number and row
+  hash behind every term.** "Proves every match" has to mean a stranger
+  can open the CSV and check the arithmetic by hand, otherwise it is
+  just a word in a README.
+- **The dashboard's formatting is a separate module with no Streamlit in
+  it,** so the tables and the arithmetic are tested directly, and a test
+  runs the app through Streamlit's own harness on all five screens.
+- **`docker compose up` is checked by CI on a fresh machine,** because
+  that is the claim being made. The Docker daemon was not running on the
+  laptop this was built on, and a claim about a fresh machine is worth
+  nothing if it was only ever tried on a warm one.
+- **The record count went into the evaluation's output directory name.**
+  A 5,000-record run had been quietly overwriting the 500-record run's
+  outputs, and the first committed exception list was rebuilt from the
+  wrong run: it showed 4 honest unknowns where the published table said
+  6. The numbers were right and the list was wrong, which is the more
+  dangerous way round, and it was caught only because the two were
+  cross-checked.
+- **Throughput is reported loosely and on purpose.** The same runs
+  measured 506 to 714 records per second on a loaded machine and 3,300
+  to 5,300 on an idle one. The other four columns do not move, because
+  the solver is bounded by a node budget rather than a clock. We publish
+  the figure and say which machine it came from rather than picking the
+  flattering one.
+- **The video is marked not done rather than described as done.**
+  SUBMISSION.md ticks nothing on the strength of having been written:
+  the script and shot list are in VIDEO.md, and recording needs a person
+  at a screen.
