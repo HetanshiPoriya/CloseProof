@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>CloseProof architecture</title>
+  <desc>Orders, settlements and bank credits become facts; three match tiers propose certificates; the gap detective explains differences; a separate verifier re-checks every certificate from the rows and refuses the rest.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#44506b"/>
+    </marker>
+    <marker id="arrowred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b4232a"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="760" fill="#f7f8fa"/>
+  <text x="40" y="52" font-size="27" font-weight="600" fill="#1d2433">CloseProof</text>
+  <text x="40" y="78" font-size="15" fill="#5b6478">Reconciliation that proves every match, and says "I do not know" when it cannot.</text>
+
+  <!-- inputs -->
+  <text x="40" y="128" font-size="13" font-weight="600" fill="#5b6478">THE SHOP'S FILES</text>
+  <g fill="#ffffff" stroke="#c6ccd8">
+    <rect x="40" y="142" width="190" height="46" rx="6"/>
+    <rect x="40" y="198" width="190" height="46" rx="6"/>
+    <rect x="40" y="254" width="190" height="46" rx="6"/>
+    <rect x="40" y="310" width="190" height="46" rx="6"/>
+  </g>
+  <g font-size="14" fill="#1d2433">
+    <text x="56" y="170">orders.csv</text>
+    <text x="56" y="226">payments.csv</text>
+    <text x="56" y="282">settlement_recon.csv</text>
+    <text x="56" y="338">bank_statement.csv</text>
+  </g>
+
+  <!-- fact store -->
+  <rect x="280" y="142" width="200" height="214" rx="8" fill="#eef2fb" stroke="#8fa2cc"/>
+  <text x="300" y="170" font-size="15" font-weight="600" fill="#1d2433">Fact store</text>
+  <text x="300" y="194" font-size="12.5" fill="#44506b">one row in, one fact out</text>
+  <text x="300" y="214" font-size="12.5" fill="#44506b">integer paise, never floats</text>
+  <text x="300" y="234" font-size="12.5" fill="#44506b">a SHA-256 hash per row</text>
+  <text x="300" y="254" font-size="12.5" fill="#44506b">nothing is ever edited</text>
+  <text x="300" y="282" font-size="12.5" fill="#44506b">SQLite, or Postgres</text>
+  <text x="300" y="320" font-size="12.5" font-style="italic" fill="#5b6478">Every amount in every</text>
+  <text x="300" y="338" font-size="12.5" font-style="italic" fill="#5b6478">answer is read from here.</text>
+
+  <!-- match engine -->
+  <rect x="530" y="112" width="250" height="150" rx="8" fill="#ffffff" stroke="#c6ccd8"/>
+  <text x="550" y="140" font-size="15" font-weight="600" fill="#1d2433">Match engine</text>
+  <text x="550" y="166" font-size="12.5" fill="#44506b">Tier 1  exact keys</text>
+  <text x="550" y="188" font-size="12.5" fill="#44506b">Tier 2  rules, in YAML</text>
+  <text x="550" y="210" font-size="12.5" fill="#44506b">Tier 3  subset-sum, unique</text>
+  <text x="550" y="238" font-size="12.5" font-style="italic" fill="#5b6478">proposes; never decides</text>
+
+  <!-- detective -->
+  <rect x="530" y="282" width="250" height="176" rx="8" fill="#ffffff" stroke="#c6ccd8"/>
+  <text x="550" y="310" font-size="15" font-weight="600" fill="#1d2433">Gap detective</text>
+  <text x="550" y="336" font-size="12.5" fill="#44506b">one generator per reason code</text>
+  <text x="550" y="358" font-size="12.5" fill="#44506b">fees, refunds, disputes, holds,</text>
+  <text x="550" y="378" font-size="12.5" fill="#44506b">adjustments, rounding, garble</text>
+  <text x="550" y="402" font-size="12.5" fill="#44506b">a solver picks the set that fits</text>
+  <text x="550" y="424" font-size="12.5" fill="#44506b">two stories fit? say so</text>
+  <text x="550" y="448" font-size="12.5" font-style="italic" fill="#5b6478">the model writes words, not sums</text>
+
+  <!-- learner -->
+  <rect x="280" y="400" width="200" height="130" rx="8" fill="#ffffff" stroke="#c6ccd8"/>
+  <text x="300" y="428" font-size="15" font-weight="600" fill="#1d2433">Rule learner</text>
+  <text x="300" y="452" font-size="12.5" fill="#44506b">proposes a rule as data</text>
+  <text x="300" y="472" font-size="12.5" fill="#44506b">backtests it</text>
+  <text x="300" y="492" font-size="12.5" fill="#44506b">three clean shadow runs</text>
+  <text x="300" y="512" font-size="12.5" fill="#44506b">then, and only then, live</text>
+
+  <!-- verifier -->
+  <rect x="830" y="112" width="300" height="346" rx="8" fill="#fff4f3" stroke="#b4232a" stroke-width="2"/>
+  <text x="852" y="142" font-size="16" font-weight="700" fill="#b4232a">The verifier</text>
+  <text x="852" y="164" font-size="12.5" fill="#7a2a2d">small, separate, and has no AI in it</text>
+  <text x="852" y="196" font-size="12.5" fill="#44506b">1  every fact exists, unchanged</text>
+  <text x="852" y="218" font-size="12.5" fill="#44506b">2  the terms add up, to the paisa</text>
+  <text x="852" y="240" font-size="12.5" fill="#44506b">3  no fact is used twice</text>
+  <text x="852" y="262" font-size="12.5" fill="#44506b">4  the dates are inside the window</text>
+  <text x="852" y="284" font-size="12.5" fill="#44506b">5  every reason cited is true</text>
+  <text x="852" y="306" font-size="12.5" fill="#44506b">6  no other candidate fits as well</text>
+  <text x="852" y="340" font-size="12.5" fill="#7a2a2d">A certificate carries no amounts:</text>
+  <text x="852" y="360" font-size="12.5" fill="#7a2a2d">only (fact, field, sign). The verifier</text>
+  <text x="852" y="380" font-size="12.5" fill="#7a2a2d">looks up every amount itself, so a</text>
+  <text x="852" y="400" font-size="12.5" fill="#7a2a2d">proposer cannot hand it a number.</text>
+  <text x="852" y="432" font-size="12.5" font-weight="600" fill="#b4232a">One check fails and the match is refused.</text>
+
+  <!-- outputs -->
+  <text x="40" y="580" font-size="13" font-weight="600" fill="#5b6478">WHAT A RUN LEAVES BEHIND</text>
+  <g fill="#ffffff" stroke="#c6ccd8">
+    <rect x="40" y="596" width="208" height="58" rx="6"/>
+    <rect x="268" y="596" width="208" height="58" rx="6"/>
+    <rect x="496" y="596" width="208" height="58" rx="6"/>
+    <rect x="724" y="596" width="208" height="58" rx="6"/>
+    <rect x="952" y="596" width="178" height="58" rx="6"/>
+  </g>
+  <g font-size="13" fill="#1d2433">
+    <text x="56" y="622">Certified matches</text>
+    <text x="284" y="622">Exception queue</text>
+    <text x="512" y="622">Journal drafts</text>
+    <text x="740" y="622">Honest unknowns</text>
+    <text x="968" y="622">Audit log</text>
+  </g>
+  <g font-size="11.5" fill="#5b6478">
+    <text x="56" y="641">a certificate each</text>
+    <text x="284" y="641">reason code and an action</text>
+    <text x="512" y="641">balanced, or not drafted</text>
+    <text x="740" y="641">listed in full, with the check that failed</text>
+    <text x="968" y="641">hash-chained</text>
+  </g>
+
+  <rect x="40" y="682" width="1090" height="48" rx="6" fill="#eef2fb" stroke="#8fa2cc"/>
+  <text x="56" y="702" font-size="12.5" fill="#44506b">Read API (FastAPI, GET only) · Dashboard (Streamlit) · Settlement Q&amp;A, answered from certificates or not at all</text>
+  <text x="56" y="721" font-size="12.5" fill="#44506b">Evaluation: five systems, the same planted data, the same scorer, one command. Headline metric: wrong matches, and the target is zero.</text>
+
+  <!-- arrows -->
+  <g stroke="#44506b" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M 232 165 L 276 170"/>
+    <path d="M 232 221 L 276 196"/>
+    <path d="M 232 277 L 276 232"/>
+    <path d="M 232 333 L 276 262"/>
+    <path d="M 482 200 L 526 180"/>
+    <path d="M 482 300 L 526 330"/>
+    <path d="M 480 455 L 526 430"/>
+    <path d="M 380 360 L 380 396"/>
+  </g>
+  <g stroke="#44506b" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M 782 180 L 826 200"/>
+    <path d="M 782 350 L 826 330"/>
+  </g>
+  <!-- the gate -->
+  <g stroke="#b4232a" stroke-width="1.8" fill="none" marker-end="url(#arrowred)">
+    <path d="M 980 462 L 980 590"/>
+  </g>
+  <text x="992" y="520" font-size="12" font-weight="600" fill="#b4232a">accepted</text>
+  <text x="992" y="538" font-size="12" fill="#7a2a2d">refused: filed as</text>
+  <text x="992" y="554" font-size="12" fill="#7a2a2d">an exception instead</text>
+
+  <text x="550" y="478" font-size="12" fill="#5b6478">a proposal is a claim about rows, not a number</text>
+</svg>

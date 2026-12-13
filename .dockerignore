@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+.cache
+out/
+data/
+closeproof.db
+*.db
+.venv
+venv

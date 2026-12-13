@@ -1,0 +1,80 @@
+# docker compose up
+#
+# Brings up the read API on :8000 (Swagger at /docs) and the dashboard on
+# :8501, both reading the same fact store. The database is SQLite in a
+# named volume by default, which is one less thing for a judge to install;
+# set CLOSEPROOF_DB_URL to the postgres service to use that instead.
+
+services:
+  api:
+    build: .
+    image: closeproof:latest
+    command: python -m uvicorn api.app:app --host 0.0.0.0 --port 8000
+    environment:
+      CLOSEPROOF_DB_URL: sqlite+pysqlite:////data/closeproof.db
+      CLOSEPROOF_LLM: ${CLOSEPROOF_LLM:-none}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - facts:/data
+
+  dashboard:
+    build: .
+    image: closeproof:latest
+    command: python -m streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      CLOSEPROOF_DB_URL: sqlite+pysqlite:////data/closeproof.db
+      CLOSEPROOF_LLM: ${CLOSEPROOF_LLM:-none}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8501:8501"
+    volumes:
+      - facts:/data
+    depends_on:
+      - seed
+
+  # Reconciles the batch baked into the image into the shared volume, so
+  # both screens have something real to show the moment they start.
+  seed:
+    build: .
+    image: closeproof:latest
+    command: python -m run --batch data/seed_100
+    environment:
+      CLOSEPROOF_DB_URL: sqlite+pysqlite:////data/closeproof.db
+    volumes:
+      - facts:/data
+
+  # docker compose run --rm eval
+  eval:
+    build: .
+    image: closeproof:latest
+    profiles: ["tools"]
+    command: python -m eval.score --seeds 100 101 102 103 104 --n 500 --difficulty medium
+    volumes:
+      - facts:/data
+      - ./eval/results:/app/eval/results
+
+  # docker compose run --rm tests
+  tests:
+    build: .
+    image: closeproof:latest
+    profiles: ["tools"]
+    command: python -m pytest
+
+  # Only used when CLOSEPROOF_DB_URL points at it.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_PASSWORD: closeproof
+      POSTGRES_USER: closeproof
+      POSTGRES_DB: closeproof
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  facts:
+  pgdata:
