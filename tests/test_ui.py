@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 
@@ -159,8 +160,12 @@ def test_every_screen_renders_against_a_real_run(run, monkeypatch):
     from ui.format import SCREENS
 
     monkeypatch.setenv("CLOSEPROOF_DB_URL", str(run.store.engine.url))
+    # An absolute path: some Streamlit versions resolve a relative one
+    # against the calling file rather than the working directory, which
+    # passed here and failed in CI.
+    script = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
     for screen in SCREENS:
-        app = AppTest.from_file("ui/app.py", default_timeout=120)
+        app = AppTest.from_file(script, default_timeout=120)
         app.run()
         assert not app.exception, f"{screen}: {[e.value for e in app.exception]}"
         app.sidebar.radio[0].set_value(screen).run()

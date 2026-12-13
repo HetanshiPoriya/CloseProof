@@ -410,3 +410,18 @@ One line per design choice, and why. Also our interview notes.
   disagree" - an internal consistency assertion firing for an external
   reason. The assertion was right to fire; the two runs should never have
   been in the same file.
+- **CI was red for three commits and nobody was watching it.** The run
+  that added the Docker job also made CI install the web extra, which
+  made the API and dashboard tests run there for the first time - and one
+  of them failed on every push after that while passing locally. The
+  cause: `AppTest.from_file("ui/app.py")` resolves a relative path
+  against the calling file in some Streamlit versions and against the
+  working directory in others, so the test looked for `tests/ui/app.py`.
+  It is an absolute path now.
+  Two habits came out of it. A clean virtual environment with exactly
+  the extras CI installs catches this class of failure in a minute,
+  without waiting for a push. And a green badge nobody looks at is worth
+  nothing: the status is checked through GitHub's public API, which is
+  also how the `docker compose up` claim was finally confirmed - that
+  job passes, on a fresh machine, which is the only place it has ever
+  been run.
