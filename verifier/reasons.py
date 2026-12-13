@@ -7,6 +7,7 @@ cannot be accepted: the verifier does not take a reason on trust.
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from typing import Callable
 
@@ -301,6 +302,59 @@ def duplicate_order(reason: dict, facts: dict[str, Fact], card: RateCard) -> str
     return None
 
 
+def outside_razorpay(
+    reason: dict, facts: dict[str, Fact], card: RateCard
+) -> str | None:
+    """Nothing in this batch can account for this credit.
+
+    A learned pattern says money with this description has never been a
+    settlement. That is history, and the verifier cannot check history -
+    so it checks what it can: that no settlement's UTR is readable in the
+    text, and that no settlement's own formula adds up to this amount. If
+    either of those is false, the credit might well be a settlement and
+    the label is refused.
+
+    The settlement formula is written out again here rather than imported
+    from the match engine, on purpose: the gate shares no code with the
+    thing it is checking.
+    """
+    credit = _first(reason, facts, "bank_credit")
+    if credit is None:
+        return "no bank credit was named"
+    amount = credit.field("amount")
+
+    squashed = re.sub(r"[^A-Z0-9]", "", str(credit.key("narration") or "").upper())
+    ref = str(credit.key("ref_no") or "")
+
+    nets: dict[str, int] = {}
+    for fact in facts.values():
+        if fact.source != "recon":
+            continue
+        settlement_id = fact.key("settlement_id")
+        if not settlement_id:
+            continue
+        utr = str(fact.key("settlement_utr") or "")
+        if utr and (utr in squashed or utr == ref):
+            return f"{utr} is readable on this credit, so {settlement_id} may be it"
+        if int(fact.key("on_hold") or 0):
+            continue
+        if fact.kind == "recon_payment":
+            effect = fact.field("amount") - fact.field("fee") - fact.field("tax")
+        elif fact.kind in ("recon_refund", "recon_transfer"):
+            effect = -fact.field("amount")
+        else:
+            effect = fact.field("credit") - fact.field("debit")
+        nets[str(settlement_id)] = nets.get(str(settlement_id), 0) + effect
+
+    same = sorted(sid for sid, net in nets.items() if net == amount)
+    if same:
+        return (
+            f"{', '.join(same)} adds up to exactly {amount} paise, so this "
+            "credit may be a settlement after all"
+        )
+    return None
+
+
 def rounding(reason: dict, facts: dict[str, Fact], card: RateCard) -> str | None:
     """A paisa, and only a paisa.
 
@@ -383,6 +437,7 @@ CHECKS: dict[str, Check] = {
     "NARRATION_GARBLED": narration_garbled,
     "ON_HOLD_DEFERRED": on_hold_deferred,
     "ORPHAN_PAYMENT": orphan_payment,
+    "OUTSIDE_RAZORPAY": outside_razorpay,
     "PARTIAL_REFUND": partial_refund,
     "ROUNDING": rounding,
 }

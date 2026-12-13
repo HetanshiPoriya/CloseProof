@@ -16,8 +16,10 @@
     "wrong_matches_total": 0,
     "average_trap_score": 100.0,
     "unknowns_total": 28,
+    "learned_labels_total": 0,
+    "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 1947.0,
+    "average_records_per_second": 505.9,
     "matches_by_tier": {
       "tier1": 5156,
       "tier2": 8,
@@ -30,7 +32,8 @@
       "seed": 100,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 1.462,
+      "seconds": 4.61,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -141,6 +144,9 @@
       ],
       "exceptions": 63,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 3,
@@ -220,18 +226,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_100_hard",
-      "system": "closeproof",
       "match_rate": 95.56,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 1089.6,
+      "records_per_second": 345.6,
       "unknown_count": 3
     },
     {
       "seed": 101,
       "difficulty": "hard",
       "records": 1593,
-      "seconds": 3.429,
+      "seconds": 5.206,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -273,28 +279,6 @@
           "exc_id": "EXC-0051",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "204,367.25",
-          "rows": [
-            "bank:BNK-0002"
-          ],
-          "explanation": "no group of the 23 settlement lines near BNK-0002 adds up to it exactly",
-          "expected": "no planted problem on these rows"
-        },
-        {
-          "exc_id": "EXC-0052",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "120,778.41",
-          "rows": [
-            "bank:BNK-0008"
-          ],
-          "explanation": "no group of the 23 settlement lines near BNK-0008 adds up to it exactly",
-          "expected": "no planted problem on these rows"
-        },
-        {
-          "exc_id": "EXC-0053",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "321,313.74",
           "rows": [
             "bank:BNK-0009"
@@ -303,73 +287,59 @@
           "expected": "no planted problem on these rows"
         },
         {
+          "exc_id": "EXC-0052",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "204,367.25",
+          "rows": [
+            "bank:BNK-0002"
+          ],
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0002 with 23 candidate lines",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0053",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "120,778.41",
+          "rows": [
+            "bank:BNK-0008"
+          ],
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0008 with 23 candidate lines",
+          "expected": "no planted problem on these rows"
+        },
+        {
           "exc_id": "EXC-0054",
-          "status": "AMBIGUOUS",
-          "reason_code": "AMBIGUOUS",
-          "amount_inr": "75,665.15",
-          "rows": [
-            "bank:BNK-0033",
-            "recon:dspt_0003",
-            "recon:pay_0256",
-            "recon:pay_0257",
-            "recon:pay_0258",
-            "recon:pay_0259",
-            "recon:pay_0260",
-            "recon:pay_0261",
-            "recon:pay_0262",
-            "recon:pay_0263",
-            "recon:pay_0264",
-            "recon:pay_0265",
-            "recon:pay_0266",
-            "recon:pay_0267",
-            "recon:pay_0268",
-            "recon:pay_0269",
-            "recon:pay_0270",
-            "recon:pay_0272",
-            "recon:pay_0273",
-            "recon:pay_0274",
-            "recon:rfnd_0010"
-          ],
-          "explanation": "14 lines add up to BNK-0033, but so do 14 others; Tier 3 will not guess",
-          "expected": "planted on this settlement: CAPTURE_DIFFERS_FROM_ORDER, CROSS_PERIOD_REFUND, DISPUTE_LOST_DEBIT, GST_ON_EXEMPT_CARD"
-        },
-        {
-          "exc_id": "EXC-0055",
-          "status": "AMBIGUOUS",
-          "reason_code": "AMBIGUOUS",
-          "amount_inr": "59,879.00",
-          "rows": [
-            "bank:BNK-0034",
-            "recon:dspt_0004",
-            "recon:pay_0258",
-            "recon:pay_0259",
-            "recon:pay_0262",
-            "recon:pay_0264",
-            "recon:pay_0265",
-            "recon:pay_0267",
-            "recon:pay_0268",
-            "recon:pay_0269",
-            "recon:pay_0270",
-            "recon:pay_0271",
-            "recon:pay_0272",
-            "recon:pay_0273",
-            "recon:pay_0274",
-            "recon:pay_0275",
-            "recon:pay_0276"
-          ],
-          "explanation": "10 lines add up to BNK-0034, but so do 10 others; Tier 3 will not guess",
-          "expected": "planted on this settlement: CAPTURE_DIFFERS_FROM_ORDER, DISPUTE_LOST_DEBIT, GST_ON_EXEMPT_CARD"
-        },
-        {
-          "exc_id": "EXC-0056",
           "status": "UNEXPLAINED",
           "reason_code": "UNEXPLAINED",
           "amount_inr": "3,362.00",
           "rows": [
             "bank:BNK-0032"
           ],
-          "explanation": "the subset-sum solver returned TOO_MANY_CANDIDATES for BNK-0032 with 37 candidate lines",
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0032 with 24 candidate lines",
           "expected": "correct: this credit is not a Razorpay settlement"
+        },
+        {
+          "exc_id": "EXC-0055",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "75,665.15",
+          "rows": [
+            "bank:BNK-0033"
+          ],
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0033 with 24 candidate lines",
+          "expected": "no planted problem on these rows"
+        },
+        {
+          "exc_id": "EXC-0056",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
+          "amount_inr": "59,879.00",
+          "rows": [
+            "bank:BNK-0034"
+          ],
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0034 with 24 candidate lines",
+          "expected": "no planted problem on these rows"
         },
         {
           "exc_id": "EXC-0057",
@@ -385,6 +355,9 @@
       ],
       "exceptions": 57,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 4,
@@ -464,18 +437,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_101_hard",
-      "system": "closeproof",
       "match_rate": 91.11,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 464.6,
+      "records_per_second": 306.0,
       "unknown_count": 7
     },
     {
       "seed": 102,
       "difficulty": "hard",
       "records": 1596,
-      "seconds": 0.395,
+      "seconds": 2.956,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -571,6 +544,9 @@
       ],
       "exceptions": 59,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 4,
@@ -650,18 +626,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_102_hard",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 4040.5,
+      "records_per_second": 539.9,
       "unknown_count": 5
     },
     {
       "seed": 103,
       "difficulty": "hard",
       "records": 1598,
-      "seconds": 2.417,
+      "seconds": 3.457,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -723,58 +699,32 @@
         },
         {
           "exc_id": "EXC-0059",
-          "status": "AMBIGUOUS",
-          "reason_code": "AMBIGUOUS",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
           "amount_inr": "23,869.00",
           "rows": [
-            "bank:BNK-0021",
-            "recon:dspt_0004",
-            "recon:pay_0159",
-            "recon:pay_0161",
-            "recon:pay_0163",
-            "recon:pay_0164",
-            "recon:pay_0166",
-            "recon:pay_0201",
-            "recon:pay_0204",
-            "recon:pay_0206",
-            "recon:pay_0207",
-            "recon:pay_0210",
-            "recon:pay_0212",
-            "recon:pay_0213",
-            "recon:pay_0216"
+            "bank:BNK-0021"
           ],
-          "explanation": "9 lines add up to BNK-0021, but so do 11 others; Tier 3 will not guess",
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0021 with 30 candidate lines",
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
           "exc_id": "EXC-0060",
-          "status": "AMBIGUOUS",
-          "reason_code": "AMBIGUOUS",
+          "status": "UNEXPLAINED",
+          "reason_code": "UNEXPLAINED",
           "amount_inr": "24,709.00",
           "rows": [
-            "bank:BNK-0051",
-            "recon:pay_0423",
-            "recon:pay_0425",
-            "recon:pay_0426",
-            "recon:pay_0430",
-            "recon:pay_0486",
-            "recon:pay_0487",
-            "recon:pay_0488",
-            "recon:pay_0490",
-            "recon:pay_0491",
-            "recon:pay_0493",
-            "recon:pay_0495",
-            "recon:pay_0496",
-            "recon:pay_0497",
-            "recon:pay_0498",
-            "recon:pay_0499"
+            "bank:BNK-0051"
           ],
-          "explanation": "9 lines add up to BNK-0051, but so do 8 others; Tier 3 will not guess",
+          "explanation": "the subset-sum solver returned TIMEOUT for BNK-0051 with 28 candidate lines",
           "expected": "correct: this credit is not a Razorpay settlement"
         }
       ],
       "exceptions": 60,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 5,
@@ -854,18 +804,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_103_hard",
-      "system": "closeproof",
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 661.2,
+      "records_per_second": 462.3,
       "unknown_count": 4
     },
     {
       "seed": 104,
       "difficulty": "hard",
       "records": 1590,
-      "seconds": 0.457,
+      "seconds": 1.816,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -1014,6 +964,9 @@
       ],
       "exceptions": 64,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 1,
@@ -1093,11 +1046,10 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_104_hard",
-      "system": "closeproof",
       "match_rate": 97.78,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 3479.2,
+      "records_per_second": 875.6,
       "unknown_count": 9
     }
   ]

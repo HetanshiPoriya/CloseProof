@@ -1,0 +1,187 @@
+{
+  "shadow_batches_required": 3,
+  "rules": [
+    {
+      "rule_id": "L-BANK-PREFIX-12",
+      "kind": "match_rule",
+      "body": {
+        "id": "L-BANK-PREFIX-12",
+        "link": "settlement->bank_credit",
+        "when": {
+          "amount_equal": true,
+          "date_window_working_days": [
+            0,
+            5
+          ],
+          "utr_prefix_min_length": 12
+        },
+        "require_unique_candidate": true,
+        "description": "The bank text carries at least the first 12 characters of the settlement's UTR, the amount agrees to the paisa, and nothing else fits."
+      },
+      "evidence": {
+        "prefix_lengths_seen": {
+          "12": 1,
+          "14": 39,
+          "16": 47,
+          "17": 47,
+          "18": 39
+        },
+        "shortest_trusted": 12,
+        "credits_it_could_close": [
+          "bank:BNK-0003",
+          "bank:BNK-0005",
+          "bank:BNK-0016",
+          "bank:BNK-0014",
+          "bank:BNK-0024"
+        ]
+      },
+      "first_seen": "2026-12-12",
+      "shadow_runs": [
+        {
+          "batch": "seed_3_hard_200",
+          "clean": true,
+          "closed": 0,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_4_hard_200",
+          "clean": true,
+          "closed": 0,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_5_hard_200",
+          "clean": true,
+          "closed": 0,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        }
+      ],
+      "enabled": false,
+      "enabled_on": null,
+      "retired": true,
+      "retired_because": "3 clean backtests and not one case closed: the rules it would add are already covered",
+      "clean_runs": 3,
+      "closed": 0
+    },
+    {
+      "rule_id": "L-OUT-ACME",
+      "kind": "outside_pattern",
+      "body": {
+        "pattern": "\\bACME\\b",
+        "word": "ACME",
+        "link": "settlement->bank_credit"
+      },
+      "evidence": {
+        "seen_on_unmatched_credits": 5,
+        "seen_on_matched_credits": 0,
+        "batches": [
+          "seed_2_hard_200",
+          "seed_3_hard_200",
+          "seed_4_hard_200",
+          "seed_5_hard_200"
+        ]
+      },
+      "first_seen": "2026-12-12",
+      "shadow_runs": [
+        {
+          "batch": "seed_4_hard_200",
+          "clean": true,
+          "closed": 1,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_5_hard_200",
+          "clean": true,
+          "closed": 2,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        }
+      ],
+      "enabled": false,
+      "enabled_on": null,
+      "retired": false,
+      "retired_because": "",
+      "clean_runs": 2,
+      "closed": 3
+    },
+    {
+      "rule_id": "L-OUT-INTEREST",
+      "kind": "outside_pattern",
+      "body": {
+        "pattern": "\\bINTEREST\\b",
+        "word": "INTEREST",
+        "link": "settlement->bank_credit"
+      },
+      "evidence": {
+        "seen_on_unmatched_credits": 10,
+        "seen_on_matched_credits": 0,
+        "batches": [
+          "seed_1_hard_200",
+          "seed_2_hard_200",
+          "seed_3_hard_200",
+          "seed_4_hard_200",
+          "seed_5_hard_200"
+        ]
+      },
+      "first_seen": "2026-12-12",
+      "shadow_runs": [
+        {
+          "batch": "seed_2_hard_200",
+          "clean": true,
+          "closed": 2,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_3_hard_200",
+          "clean": true,
+          "closed": 3,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_4_hard_200",
+          "clean": true,
+          "closed": 2,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        },
+        {
+          "batch": "seed_5_hard_200",
+          "clean": true,
+          "closed": 2,
+          "refused": 0,
+          "ambiguous": 0,
+          "why": "",
+          "detail": []
+        }
+      ],
+      "enabled": true,
+      "enabled_on": "2026-12-12",
+      "retired": false,
+      "retired_because": "",
+      "clean_runs": 4,
+      "closed": 9
+    }
+  ]
+}

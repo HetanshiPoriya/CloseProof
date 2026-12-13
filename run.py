@@ -21,12 +21,16 @@ from common.money import rupees
 from checks import check_fees
 from common.rate_card import RateCard
 from detective import Detective, DetectiveResult
+from detective.detective import Diagnosis
 from detective.llm import LLM
 from ingest import load_batch
 from match.certificate import CertIds
 from match import MatchEngine
 from match.index import FactIndex
 from match.tier2_rules import load_rules
+from learn.classify import CODE as OUTSIDE_CODE
+from learn.classify import label, outside_patterns
+from learn.rules import learned_rules
 from outputs import build_exceptions, build_report, draft_entries, write_outputs
 from store import open_store
 from verifier import Verifier
@@ -66,6 +70,7 @@ def reconcile(
     rules_path: str | Path | None = None,
     rate_card_path: str | Path | None = None,
     setup: Setup = FULL,
+    rules: list | None = None,
 ):
     """Reconcile one batch. Returns (report, store, queue, journal)."""
     batch = Path(batch_dir)
@@ -80,7 +85,13 @@ def reconcile(
     store.audit("ingest", "loaded", str(batch), ingested.to_json())
 
     # 2. the match engine: proposals only
-    rules = load_rules(rules_path) if rules_path else load_rules()
+    # The hand-written rules, plus any the learner has promoted. A caller
+    # may pass an exact list instead, which is how the learner backtests a
+    # candidate without writing it to disk first.
+    if rules is None:
+        rules = load_rules(rules_path) if rules_path else load_rules()
+        if rules_path is None:
+            rules = rules + learned_rules()
     store.add_rules(
         [
             {
@@ -247,6 +258,48 @@ def reconcile(
         )
     store.audit("fee_check", "checked_fees", str(batch), fees.to_json())
 
+    # 5. what the learner knows: a credit nothing in this batch explains,
+    #    whose description has never belonged to a settlement in any batch
+    #    we have seen. Checked, like everything else, before it is shown.
+    patterns = outside_patterns()
+    labelled: set[str] = set()
+    for left in result.leftovers:
+        if left.kind != "bank_credit_unmatched" or not patterns:
+            continue
+        credit = detective.facts.facts.get(left.rows[0])
+        if credit is None:
+            continue
+        found = label(str(credit.key("narration") or ""), patterns)
+        if found is None:
+            continue
+        reason = {
+            "code": OUTSIDE_CODE,
+            "rows": [credit.fact_id],
+            "paise": credit.amount_paise,
+        }
+        problem = verifier.check_reason(reason)
+        if problem:
+            store.audit(
+                "verifier", "refused_label", found.rule_id,
+                {"credit": credit.fact_id, "why": problem},
+            )
+            continue
+        labelled.add(credit.fact_id)
+        diagnoses.append(
+            Diagnosis(
+                status="DIAGNOSED",
+                reason_code=OUTSIDE_CODE,
+                paise=credit.amount_paise,
+                rows=[credit.fact_id],
+                explanation=found.why(str(credit.key("line_id") or credit.fact_id)),
+                suggested_action=(
+                    "Book this to the account it belongs to. CloseProof has "
+                    "proved only that no settlement in this batch explains it."
+                ),
+                link=found.rule_id,
+            )
+        )
+
     # A refused match is a failure of the pipeline and the run says so. A
     # refused explanation is not: the gap simply stays an honest unknown,
     # which is the whole point of putting the detective behind the gate.
@@ -260,7 +313,11 @@ def reconcile(
     queue = build_exceptions(
         refused_matches,
         fees.problems,
-        detective.suppressed(result.leftovers, rescued),
+        [
+            left
+            for left in detective.suppressed(result.leftovers, rescued)
+            if not (set(left.rows) & labelled)
+        ],
         diagnoses=diagnoses,
     )
     store.add_exceptions([item.to_record() for item in queue.items])

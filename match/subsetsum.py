@@ -14,9 +14,10 @@ Two things keep this safe:
     date window around the credit, and a solve that runs out of time
     returns TIMEOUT, which is not a match either.
 
-Two backends, same answers: Google OR-Tools CP-SAT when it is installed,
-and an exact depth-first search when it is not. A property test checks
-they agree.
+Two backends, same answers: an exact depth-first search bounded by a
+node budget, which is the default because it gives the same verdict on
+any machine, and Google OR-Tools CP-SAT with `CLOSEPROOF_SOLVER=cpsat`. A
+property test checks they agree.
 """
 
 from __future__ import annotations
@@ -44,7 +45,15 @@ Status = Literal["UNIQUE", "AMBIGUOUS", "NO_SOLUTION", "TIMEOUT", "TOO_MANY_CAND
 # and the candidate cap tighter. Both are arguments, so both are here.
 MAX_CANDIDATES = 30
 TIME_LIMIT_SECONDS = 0.5
-NODE_BUDGET = 2_000_000
+
+# The search is bounded by work done, not by the clock. A wall clock
+# makes the answer depend on how busy the machine is: the same batch
+# scored 100% on an idle laptop and 97.78% on a busy one, because a solve
+# that ran out of seconds came back TIMEOUT instead of UNIQUE. A
+# reconciliation may not change when the laptop is busy. Measured on the
+# planted batches, no instance that has an answer needs more than a few
+# thousand nodes, and 200,000 proves the hard ones have none.
+NODE_BUDGET = 200_000
 
 
 @dataclass(frozen=True)
@@ -84,12 +93,18 @@ class SubsetResult:
 
 
 def backend_name() -> str:
+    """Which backend to use. The reproducible one, unless asked.
+
+    CP-SAT is the design document's choice and it is still here, held to
+    the same answers by a property test. It is not the default, because
+    it is bounded by a wall clock: on a busy machine it returns TIMEOUT
+    where it would otherwise have returned an answer, and a number that
+    moves with the load is not a number worth publishing.
+    """
     wanted = os.environ.get("CLOSEPROOF_SOLVER", "").strip().lower()
-    if wanted in ("exact", "dfs"):
-        return "exact"
-    if wanted == "cpsat":
+    if wanted == "cpsat" and HAVE_CPSAT:
         return "cpsat"
-    return "cpsat" if HAVE_CPSAT else "exact"
+    return "exact"
 
 
 def find_members(
@@ -181,13 +196,12 @@ def _solve_exact(
         least[i] = least[i + 1] + min(amounts[i], 0)
 
     found: list[list[int]] = []
-    deadline = time.perf_counter() + time_limit
     nodes = 0
-    timed_out = False
+    gave_up = False
 
     def walk(index: int, remaining: int, picked: list[int]) -> None:
-        nonlocal nodes, timed_out
-        if timed_out or len(found) >= 2:
+        nonlocal nodes, gave_up
+        if gave_up or len(found) >= 2:
             return
         if remaining == 0:
             found.append(list(picked))
@@ -195,10 +209,9 @@ def _solve_exact(
         if index >= n or not least[index] <= remaining <= most[index]:
             return
         nodes += 1
-        if nodes % 4096 == 0:
-            if time.perf_counter() > deadline or nodes > NODE_BUDGET:
-                timed_out = True
-                return
+        if nodes > NODE_BUDGET:
+            gave_up = True
+            return
         picked.append(index)                   # take it
         walk(index + 1, remaining - amounts[index], picked)
         picked.pop()
@@ -206,7 +219,7 @@ def _solve_exact(
 
     walk(0, credit_paise, [])
 
-    if timed_out and len(found) < 2:
+    if gave_up and len(found) < 2:
         return SubsetResult("TIMEOUT", backend="exact")
     if not found:
         return SubsetResult("NO_SOLUTION", backend="exact")

@@ -9,7 +9,7 @@ DIFFICULTY ?= medium
 OUT ?= data/seed_$(SEED)
 BATCH ?= data/seed_$(SEED)
 
-.PHONY: help install data data-all run eval eval-hard trapset baselines tamper test clean
+.PHONY: help install data data-all run eval eval-hard trapset baselines tamper learn test clean
 
 help:
 	@echo "make install                      install dependencies"
@@ -21,6 +21,7 @@ help:
 	@echo "make trapset                      score the decoys on their own"
 	@echo "make baselines                    the five-system table, same data"
 	@echo "make tamper                       what the verifier catches when files change"
+	@echo "make learn                        learn rules from the development seeds"
 	@echo "make eval-hard                    the same, on hard difficulty"
 	@echo "make test                         run the test suite"
 	@echo "make clean                        remove generated data and outputs"
@@ -58,6 +59,9 @@ baselines:
 
 tamper:
 	$(PY) -m eval.tamper --n $(N)
+
+learn:
+	$(PY) -m learn --n 300 --difficulty hard
 
 test:
 	$(PY) -m pytest

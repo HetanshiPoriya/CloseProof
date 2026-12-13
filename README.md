@@ -9,7 +9,7 @@ Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## Status: phase 5 of 7, and submittable
+## Status: phase 6 of 7, and submittable
 
 | Phase | What it is | State |
 | --- | --- | --- |
@@ -18,8 +18,8 @@ The design document is in [CloseProof design document.md](CloseProof%20design%20
 | 3 | Tier 3 subset-sum and the trap set | **done** |
 | 4 | Gap detective | **done** |
 | 5 | Baselines and full evaluation | **done** |
-| 6 | Rule learner | next |
-| 7 | Dashboard, Q&A, README and video | |
+| 6 | Rule learner | **done** |
+| 7 | Dashboard, Q&A, README and video | next |
 
 The design document calls the project submittable after phase 2, and it
 is: CloseProof reconciles a batch end to end, proves every match with a
@@ -36,12 +36,13 @@ make eval                           # score seeds 100-104 against the answer key
 make trapset                        # score the decoys on their own
 make baselines                      # the same data, every system, one table
 make tamper                         # what the verifier catches when a file changes
-make test                           # 230 tests
+make learn                          # learn rules from the development seeds
+make test                           # 251 tests
 ```
 
 Each target is also a plain command: `python -m generator.generate`,
 `python -m run`, `python -m eval.score`, `python -m eval.baselines`,
-`python -m eval.tamper`, `python -m pytest`.
+`python -m eval.tamper`, `python -m learn`, `python -m pytest`.
 
 ## Results
 
@@ -50,16 +51,25 @@ is the second column.
 
 | | Match rate | Wrong matches | Trap score | Honest unknowns | Records/s |
 | --- | --- | --- | --- | --- | --- |
-| average | **100.00%** | **0** | 100% | 12 | 5,316 |
-| worst seed | 100.00% | **0** | 100% | 4 | 4,762 |
-| hard difficulty | 96.45% | **0** | 100% | 28 | 1,829 |
-| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 7,364 |
+| average | **100.00%** | **0** | 100% | 6 | 714 |
+| worst seed | 100.00% | **0** | 100% | 2 | 666 |
+| hard difficulty | 96.45% | **0** | 100% | 28 | 506 |
+| 5,000 orders (15,081 records) | 100.00% | **0** | 100% | 0 | 1,555 |
 | trap set | - | **0** | **100%** | - | - |
 
-Every one of the 12 remaining unknowns on medium is a bank credit that
+Those records-per-second figures are lower than phase 3 reported, and
+deliberately: the subset-sum search no longer stops on a wall clock, so
+a slow machine now gives the same verdict as a fast one instead of
+quietly losing matches. Reproducibility was worth the throughput; see
+DECISIONS.md.
+
+Every one of the 6 remaining unknowns on medium is a bank credit that
 genuinely is not a Razorpay settlement - the shop's other income, which
-there is no right answer to match. The full list, with what the answer
-key says about each, is in [eval/results/](eval/results/).
+there is no right answer to match. Six more used to be on that list and
+are now named, by a rule CloseProof learned for itself and had to prove
+before it could use; see "Rules CloseProof learned for itself" below. The
+full list, with what the answer key says about each, is in
+[eval/results/](eval/results/).
 
 All 14 reason codes are now diagnosed, and on the five reporting seeds at
 500 records every planted problem is named correctly:
@@ -108,7 +118,7 @@ same batches and is scored by the same scorer.
 
 | System | Match rate | Wrong matches | Reasons named | Unknowns |
 | --- | --- | --- | --- | --- |
-| `rules_only` - keys and rules, nothing else | 76.89% | **0** | 97 / 289 | 63 |
+| `rules_only` - keys and rules, nothing else | 76.89% | **0** | 97 / 289 | 56 |
 | `no_detective` - the three tiers, gaps left open | 89.33% | **0** | 97 / 289 | 44 |
 | `no_verifier` - the same proposals, nothing checking them | 96.45% | **0** | 275 / 289 | 28 |
 | `llm_only` - a model matches the credits | not run | - | - | - |
@@ -196,6 +206,53 @@ Outputs land in `out/<batch>/`: `run_report.json`, `exceptions.csv` and
 | payment to settlement line | `payment_id` | holds, releases |
 | settlement to bank credit | UTR read out of the bank text, then the rules, then subset-sum | garbled text, missing UTR, holiday delays |
 
+### Rules CloseProof learned for itself
+
+```bash
+make learn                     # seeds 1-5; it refuses to touch 100-104
+```
+
+Two hand-written rules ship in [config/rules.yaml](config/rules.yaml).
+Everything else about a particular bank feed has to be learned from that
+feed, and the learner does it in a way a person can audit:
+
+1. **Observe** past batches. Which credits went with a settlement, which
+   did not, what words were on them, how much of each UTR the bank text
+   actually showed.
+2. **Propose** candidates as data, in the same YAML shape a human would
+   write.
+3. **Backtest** each one on a past batch, with **the verifier as the only
+   judge**: every certificate it causes must be accepted, it must add no
+   ambiguity, and it must close at least one case. The answer key is
+   never opened - a test greps the learner's source to keep it honest.
+4. **Shadow** it for three batches, counting what it would have done and
+   publishing none of it.
+5. **Promote** it, into [config/learned_rules.yaml](config/learned_rules.yaml),
+   with its evidence and its whole history in
+   [learn/ledger.json](learn/ledger.json).
+
+On the development seeds that produces:
+
+| Rule | What it says | Outcome |
+| --- | --- | --- |
+| `L-OUT-INTEREST` | money described as savings interest has never been a settlement | **promoted** after 3 clean runs, 9 cases closed |
+| `L-OUT-ACME` | the same, for a wholesaler's name | still in shadow: 2 clean runs |
+| `L-BANK-PREFIX-12` | match on a partial UTR plus the amount | **retired**: three clean runs and not one case closed |
+
+The retired rule is a real result about the hand-written ones: Tier 1
+already reads a squashed UTR and Tier 2 already matches on amount and
+date, so there was nothing left for it to close.
+
+A learned label is not a match. `OUTSIDE_RAZORPAY` says *no settlement in
+this batch can account for this credit, and money with this description
+has never been a settlement in any batch we have seen.* The second half is
+history, which the verifier cannot check - so it checks the half it can,
+from the facts: no settlement's UTR is readable on the line, and no
+settlement's own formula adds up to the amount. The history goes into the
+exception for a person to weigh. On the reporting seeds that turned 6 of
+the 12 honest unknowns into answers, and the scorer checks that not one
+labelled credit was really a settlement.
+
 ### Tier 3: subset-sum
 
 When the files do not say which lines make up a credit - no
@@ -209,9 +266,13 @@ possibility anywhere means the case goes to a person. Candidates come
 from a date window that starts at zero days and only widens when nothing
 fits at all, because widening can add answers but never remove one.
 
-Two backends give the same answers: OR-Tools CP-SAT, and an exact
-depth-first search for when it is not installed. A property test holds
-them to the same verdict.
+Two backends give the same answers. The default is an exact depth-first
+search bounded by a **node budget**, not a clock: the same batch once
+scored 100% on an idle machine and 97.78% on a busy one, because a solve
+that ran out of seconds came back "timed out" instead of with its answer,
+and a number that moves with the load is not worth publishing. OR-Tools
+CP-SAT is still there behind `CLOSEPROOF_SOLVER=cpsat`, and a property
+test holds the two to the same verdict.
 
 ### The trap set
 
@@ -426,6 +487,13 @@ detective/        the gap detective
   llm.py          the only place a model is called, and all it may do
   detective.py    frame, gather, solve, prove
 outputs/          exception queue, journal drafts, run report
+learn/            the rule learner: observe, propose, backtest, shadow
+  observe.py      what past batches actually contained
+  propose.py      candidates, as data, in the rule schema
+  backtest.py     try one on a past batch; the verifier judges
+  ledger.py       every candidate's history, in the repo
+  classify.py     using a promoted pattern on a live batch
+  ledger.json     what has been learned so far, and why
 eval/             scoring against the answer key
   score.py        one system, against the answer keys
   baselines.py    every system, on the same data, one table
@@ -447,7 +515,7 @@ generator/
 config/
   rate_card.yaml  fee rules with start dates
   holidays.yaml   bank holidays
-tests/            230 tests, including the invariant, determinism,
+tests/            251 tests, including the invariant, determinism,
                   property-based attacks on the verifier, and both
                   subset-sum backends held to the same answers
 ```

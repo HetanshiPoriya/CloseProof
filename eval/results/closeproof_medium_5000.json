@@ -12,8 +12,10 @@
     "wrong_matches_total": 0,
     "average_trap_score": 100.0,
     "unknowns_total": 0,
+    "learned_labels_total": 0,
+    "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 7363.8,
+    "average_records_per_second": 1975.2,
     "matches_by_tier": {
       "tier1": 10038,
       "tier2": 1,
@@ -26,7 +28,8 @@
       "seed": 100,
       "difficulty": "medium",
       "records": 15081,
-      "seconds": 2.048,
+      "seconds": 7.635,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -66,6 +69,9 @@
       "unknowns": [],
       "exceptions": 38,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 1,
@@ -145,11 +151,10 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_100_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 7363.8,
+      "records_per_second": 1975.2,
       "unknown_count": 0
     }
   ]

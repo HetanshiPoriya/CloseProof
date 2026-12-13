@@ -63,6 +63,8 @@ class SeedScore:
     exceptions: int = 0
     rejected: int = 0
     refused_explanations: int = 0
+    labels: int = 0
+    wrong_labels: list[dict] = field(default_factory=list)
     diagnosis: dict[str, dict] = field(default_factory=dict)
     money: dict[str, int] = field(default_factory=dict)
     audit_chain_intact: bool = True
@@ -188,6 +190,25 @@ def score_batch(
     # ---- diagnosis, per reason code, counted honestly
     raised = [item.to_json() for item in queue.items]
     score.diagnosis = _diagnosis(truth, raised)
+
+    # ---- learned labels: a credit called "not a settlement" had better
+    #      not be one. This is the only place the answer key is allowed to
+    #      check the learner, and it is a check, not a reward.
+    for item in raised:
+        if item["reason_code"] != "OUTSIDE_RAZORPAY":
+            continue
+        score.labels += 1
+        for row in item["rows"]:
+            settlement = truth.settlement_of_credit.get(row)
+            if settlement:
+                score.wrong_labels.append(
+                    {
+                        "exc_id": item["exc_id"],
+                        "credit": row,
+                        "truth": settlement,
+                        "explanation": item["explanation"],
+                    }
+                )
 
     # ---- honest unknowns, listed in full
     score.unknowns = [
@@ -375,6 +396,8 @@ def run_eval(
         "wrong_matches_total": sum(s.wrong_matches for s in scores),
         "average_trap_score": round(sum(s.trap_score for s in scores) / len(scores), 2),
         "unknowns_total": sum(len(s.unknowns) for s in scores),
+        "learned_labels_total": sum(s.labels for s in scores),
+        "wrong_labels_total": sum(len(s.wrong_labels) for s in scores),
         "rejected_total": sum(s.rejected for s in scores),
         "average_records_per_second": round(
             sum(s.records_per_second for s in scores) / len(scores), 1
@@ -420,6 +443,12 @@ def _print(results: dict) -> None:
         f"  worst seed {summary['worst_seed']} at "
         f"{summary['worst_match_rate']:.2f}%"
     )
+    if summary.get("learned_labels_total"):
+        print(
+            f"  learned labels   {summary['learned_labels_total']} credits "
+            f"named as income from outside Razorpay, "
+            f"{summary.get('wrong_labels_total', 0)} of them wrongly"
+        )
     print()
 
     first = results["seeds"][0]
@@ -488,6 +517,10 @@ def _write(results: dict) -> Path:
         f"| worst (seed {summary['worst_seed']}) | "
         f"{summary['worst_match_rate']:.2f}% | | | | |",
         "",
+        f"Learned labels: {summary.get('learned_labels_total', 0)} credits were "
+        f"named as income from outside Razorpay by a learned rule, "
+        f"{summary.get('wrong_labels_total', 0)} of them wrongly.",
+        "",
         "Wrong matches are certified matches that disagree with the answer key. "
         "The target is zero, and it is the number to read first.",
         "",
@@ -513,7 +546,14 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print(f"written to {path} and {path.with_suffix('.json')}")
     summary = results["summary"]
-    return 0 if summary["wrong_matches_total"] == 0 else 1
+    # A wrong match fails the run, and so does a wrong learned label: both
+    # are CloseProof saying something untrue.
+    return (
+        0
+        if summary["wrong_matches_total"] == 0
+        and summary.get("wrong_labels_total", 0) == 0
+        else 1
+    )
 
 
 if __name__ == "__main__":

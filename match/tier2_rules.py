@@ -24,6 +24,7 @@ from .index import FactIndex, SettlementGroup, terms_for
 from .tier1_keys import TierOutput
 
 TIER = "tier2"
+NOT_ALNUM = re.compile(r"[^A-Z0-9]")
 DEFAULT_RULES = Path(__file__).resolve().parents[1] / "config" / "rules.yaml"
 
 
@@ -40,7 +41,14 @@ class Rule:
     description: str = ""
 
     KNOWN_CONDITIONS = frozenset(
-        {"amount_equal", "date_window_working_days", "narration_matches"}
+        {
+            "amount_equal",
+            "date_window_working_days",
+            "narration_matches",
+            # phase 6: how much of the UTR the bank text has to carry.
+            # A learned rule uses this; the hand-written ones do not.
+            "utr_prefix_min_length",
+        }
     )
 
     def __post_init__(self) -> None:
@@ -108,7 +116,32 @@ def _fits(
         text = str(credit.key("narration") or "").upper()
         if not re.search(pattern, text):
             return False
+    least = when.get("utr_prefix_min_length")
+    if least is not None:
+        if not _shows_utr_prefix(credit, group, int(least)):
+            return False
     return True
+
+
+def _shows_utr_prefix(credit, group: SettlementGroup, least: int) -> bool:
+    """Does this bank line carry at least `least` characters of one of this
+    settlement's UTRs?
+
+    The text is read with its punctuation taken out, the same way Tier 1
+    reads it, so a feed that split a UTR in half still counts. A prefix
+    is weaker evidence than a whole UTR, which is why a rule that uses it
+    also has to agree on the amount and be unique both ways - and why
+    `least` is learned from the feed rather than guessed.
+    """
+    squashed = NOT_ALNUM.sub("", str(credit.key("narration") or "").upper())
+    ref = str(credit.key("ref_no") or "")
+    for utr in group.utrs:
+        if len(utr) < least:
+            continue
+        prefix = utr[:least]
+        if prefix in squashed or (ref and ref.startswith(prefix)):
+            return True
+    return False
 
 
 def run(

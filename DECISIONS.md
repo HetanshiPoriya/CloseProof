@@ -267,3 +267,64 @@ One line per design choice, and why. Also our interview notes.
 - **The baselines runner fails the build on a wrong match by
   CloseProof**, not on a lower match rate. A rate can legitimately fall
   when the data gets harder. A wrong match cannot legitimately happen.
+
+## Phase 6: the rule learner
+
+- **The learner may not read the reporting seeds, and says so out loud.**
+  `python -m learn` raises if any of 100-104 is passed to it. Every
+  number CloseProof publishes is measured on those seeds; a rule learned
+  from them would make all of them worthless. Learning happens on seeds
+  1-5.
+- **The answer key is never opened.** A candidate rule is judged by the
+  verifier: every certificate it causes must be accepted, it must
+  introduce no ambiguity, it must un-match nothing that was matched
+  before, and it must close at least one case. That is a weaker test than
+  scoring against the truth and it is the only one a real deployment has.
+  A test greps the learner's source for `answer_key` and `Truth` to keep
+  it that way.
+- **Shadow mode is three clean backtests, and the ledger is in the
+  repo.** `learn/ledger.json` records every candidate, its evidence,
+  every backtest it has been through and why it was promoted, retired or
+  left in shadow. A rule that fails once after promotion is retired
+  immediately.
+- **A rule that closes nothing is retired too.** It is not dangerous; it
+  is clutter, and nobody reads a rule file full of rules that do nothing.
+  On our data the UTR-prefix rule is exactly that: Tier 1 already reads a
+  squashed UTR and Tier 2's hand-written rules already match on amount
+  and date, so a prefix rule closed no case in three clean runs and the
+  ledger retired it. That is a real result about the hand-written rules,
+  and it is in the ledger for anyone to read.
+- **What was learned is a label, not a match.** `OUTSIDE_RAZORPAY` says:
+  no settlement in this batch can account for this credit, and money
+  arriving with this description has never been a settlement in any batch
+  we have seen. The second half is history, which the verifier cannot
+  check - so it checks the half it can, from the facts: no settlement's
+  UTR is readable on the line, and no settlement's own formula adds up to
+  the amount. The history goes in the exception for a person to weigh.
+  That took the reporting seeds from 12 honest unknowns to 6 on medium,
+  with the scorer checking that not one labelled credit was really a
+  settlement.
+- **The design document's metric was "AI calls falling across five
+  batches". We measure cases needing a person instead**, because
+  CloseProof makes no AI calls in its matching at all and the wording
+  calls are cached: an AI-call count would be a number about nothing. The
+  honest version of the same claim is that what a person has to look at
+  falls as the learner learns, and that is what `make learn` and the
+  unknown counts show.
+- **A wall clock was removed from the subset-sum search.** It belongs
+  here because the learner is where it was noticed: the same hard batch
+  scored 100% on an idle machine and 97.78% on a busy one, because a
+  solve that ran out of seconds came back TIMEOUT rather than with its
+  answer. The default backend is now the exact search, bounded by a node
+  budget, which gives the same verdict on any machine. CP-SAT is still
+  there behind `CLOSEPROOF_SOLVER=cpsat`, and the property test still
+  holds the two to the same answers.
+- **The gap solver still runs all three residuals, even though trying
+  zero first and stopping would be faster.** The short-circuit was
+  written and then thrown away. If one set of reasons adds to the gap
+  exactly and a different set adds to it with a paisa of rounding, then
+  two stories fit and only one of them is true. Stopping at the first
+  would pick the exact one on no evidence beyond its being found first.
+  Reporting both as AMBIGUOUS costs two extra solves per gap and keeps
+  the promise that CloseProof does not guess, so the slower version is
+  the one that shipped.

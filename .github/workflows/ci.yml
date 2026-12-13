@@ -37,3 +37,6 @@ jobs:
 
       - name: every system on the same data, which fails on a wrong match
         run: python -m eval.baselines --seeds 100 101 --n 200
+
+      - name: the learner, on the development seeds only
+        run: python -m learn --seeds 1 2 3 --n 200

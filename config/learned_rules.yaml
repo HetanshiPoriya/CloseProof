@@ -1,0 +1,14 @@
+# Rules CloseProof learned, written here by `python -m learn`.
+#
+# Every rule in this file has been through the same three steps:
+# proposed from what past batches actually contained, backtested
+# with the verifier as the only judge of whether the matches it
+# made were real, and run in shadow mode for three batches with
+# nothing published. Its evidence and its history are in
+# learn/ledger.json.
+#
+# This file is data, like config/rules.yaml, and it can be edited
+# or emptied by hand. Nothing here can match anything the verifier
+# will not certify.
+version: 1
+rules: []

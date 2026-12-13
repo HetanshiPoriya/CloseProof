@@ -15,9 +15,11 @@
     "worst_seed": 100,
     "wrong_matches_total": 0,
     "average_trap_score": 100.0,
-    "unknowns_total": 12,
+    "unknowns_total": 6,
+    "learned_labels_total": 6,
+    "wrong_labels_total": 0,
     "rejected_total": 0,
-    "average_records_per_second": 5754.6,
+    "average_records_per_second": 713.6,
     "matches_by_tier": {
       "tier1": 5207,
       "tier2": 4,
@@ -30,7 +32,8 @@
       "seed": 100,
       "difficulty": "medium",
       "records": 1581,
-      "seconds": 0.303,
+      "seconds": 2.372,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -69,7 +72,7 @@
       "traps_survived": 6,
       "unknowns": [
         {
-          "exc_id": "EXC-0038",
+          "exc_id": "EXC-0040",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "26,839.00",
@@ -80,18 +83,7 @@
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
-          "exc_id": "EXC-0039",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "32,248.00",
-          "rows": [
-            "bank:BNK-0028"
-          ],
-          "explanation": "BNK-0028 credits 3224800 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
-          "exc_id": "EXC-0040",
+          "exc_id": "EXC-0041",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "30,541.00",
@@ -100,21 +92,13 @@
           ],
           "explanation": "BNK-0032 credits 3054100 paise and no settlement explains it",
           "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
-          "exc_id": "EXC-0041",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "27,152.00",
-          "rows": [
-            "bank:BNK-0037"
-          ],
-          "explanation": "BNK-0037 credits 2715200 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
         }
       ],
       "exceptions": 41,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 2,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 1,
@@ -194,18 +178,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_100_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 5217.8,
-      "unknown_count": 4
+      "records_per_second": 666.5,
+      "unknown_count": 2
     },
     {
       "seed": 101,
       "difficulty": "medium",
       "records": 1586,
-      "seconds": 0.286,
+      "seconds": 2.058,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -245,6 +229,9 @@
       "unknowns": [],
       "exceptions": 39,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 0,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 1,
@@ -324,18 +311,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_101_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 5545.5,
+      "records_per_second": 770.7,
       "unknown_count": 0
     },
     {
       "seed": 102,
       "difficulty": "medium",
       "records": 1584,
-      "seconds": 0.257,
+      "seconds": 1.425,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -374,7 +361,7 @@
       "traps_survived": 6,
       "unknowns": [
         {
-          "exc_id": "EXC-0040",
+          "exc_id": "EXC-0041",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
           "amount_inr": "14,466.00",
@@ -382,17 +369,6 @@
             "bank:BNK-0010"
           ],
           "explanation": "BNK-0010 credits 1446600 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
-          "exc_id": "EXC-0041",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "7,213.00",
-          "rows": [
-            "bank:BNK-0013"
-          ],
-          "explanation": "BNK-0013 credits 721300 paise and no settlement explains it",
           "expected": "correct: this credit is not a Razorpay settlement"
         },
         {
@@ -409,6 +385,9 @@
       ],
       "exceptions": 42,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 1,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 3,
@@ -488,18 +467,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_102_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 6163.4,
-      "unknown_count": 3
+      "records_per_second": 1111.6,
+      "unknown_count": 2
     },
     {
       "seed": 103,
       "difficulty": "medium",
       "records": 1578,
-      "seconds": 0.262,
+      "seconds": 2.44,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -538,17 +517,6 @@
       "traps_survived": 6,
       "unknowns": [
         {
-          "exc_id": "EXC-0040",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "28,992.00",
-          "rows": [
-            "bank:BNK-0021"
-          ],
-          "explanation": "BNK-0021 credits 2899200 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
           "exc_id": "EXC-0041",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
@@ -562,6 +530,9 @@
       ],
       "exceptions": 41,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 1,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 2,
@@ -641,18 +612,18 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_103_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 6022.9,
-      "unknown_count": 2
+      "records_per_second": 646.7,
+      "unknown_count": 1
     },
     {
       "seed": 104,
       "difficulty": "medium",
       "records": 1584,
-      "seconds": 0.272,
+      "seconds": 4.255,
+      "system": "closeproof",
       "links": {
         "order->payment": {
           "link": "order->payment",
@@ -691,28 +662,6 @@
       "traps_survived": 6,
       "unknowns": [
         {
-          "exc_id": "EXC-0035",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "23,524.00",
-          "rows": [
-            "bank:BNK-0013"
-          ],
-          "explanation": "BNK-0013 credits 2352400 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
-          "exc_id": "EXC-0036",
-          "status": "UNEXPLAINED",
-          "reason_code": "UNMATCHED_BANK_CREDIT",
-          "amount_inr": "29,898.00",
-          "rows": [
-            "bank:BNK-0037"
-          ],
-          "explanation": "BNK-0037 credits 2989800 paise and no settlement explains it",
-          "expected": "correct: this credit is not a Razorpay settlement"
-        },
-        {
           "exc_id": "EXC-0037",
           "status": "UNEXPLAINED",
           "reason_code": "UNMATCHED_BANK_CREDIT",
@@ -726,6 +675,9 @@
       ],
       "exceptions": 37,
       "rejected": 0,
+      "refused_explanations": 0,
+      "labels": 2,
+      "wrong_labels": [],
       "diagnosis": {
         "CROSS_PERIOD_REFUND": {
           "planted": 3,
@@ -805,12 +757,11 @@
       },
       "audit_chain_intact": true,
       "out_dir": "out\\eval_seed_104_medium",
-      "system": "closeproof",
       "match_rate": 100.0,
       "wrong_matches": 0,
       "trap_score": 100.0,
-      "records_per_second": 5823.5,
-      "unknown_count": 3
+      "records_per_second": 372.3,
+      "unknown_count": 1
     }
   ]
 }
