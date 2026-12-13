@@ -4,8 +4,10 @@ The script, the shot list and the exact commands. Everything on screen
 comes from this repository: no slide states a number that `make eval`
 does not reproduce.
 
-**Not recorded yet.** This file is the plan; the recording is the one
-item on the submission checklist that a repository cannot contain.
+**Not recorded.** CloseProof is a personal project rather than an entry,
+so there is no deadline on this and nothing depends on it. The script is
+kept because it is a good walkthrough of the system: if you ever need to
+show someone what CloseProof does in five minutes, start here.
 
 ## Before recording
 

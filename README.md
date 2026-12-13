@@ -5,11 +5,12 @@ cannot prove one.
 
 A shop sold ₹50,000. The bank received ₹48,820. CloseProof finds where the
 ₹1,180 went, shows its working, and reports the cases it could not explain.
-Our entry for the Razorpay AI Buildathon, Track 04: AI Finance Controller.
+Built to the brief of the Razorpay AI Buildathon, Track 04: AI Finance
+Controller - and kept as a personal project rather than submitted to it.
 
 The design document is in [CloseProof design document.md](CloseProof%20design%20document.md).
 
-## What a judge runs
+## Start here
 
 ```bash
 docker compose up -d            # API on :8000 (Swagger at /docs), dashboard on :8501
@@ -622,7 +623,7 @@ The endpoint worth opening is `GET /certificates/{cert_id}`:
 }
 ```
 
-The file and line number are there so a judge can open the CSV and check
+The file and line number are there so a reader can open the CSV and check
 the arithmetic by hand. A test walks every accepted certificate in a run
 out through the API and asserts it balances, which is a second opinion
 on the verifier rather than a copy of its answer.

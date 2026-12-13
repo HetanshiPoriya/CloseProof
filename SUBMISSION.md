@@ -1,21 +1,24 @@
-# Submission checklist
+# Checklist
 
-Track 04, AI Finance Controller. Every claim below is either checked by
-CI or marked as not done - nothing is ticked on the strength of having
-been written.
+CloseProof is built to Track 04 of the Razorpay AI Buildathon, AI Finance
+Controller, and is kept as a personal project rather than entered into
+it. The checklist is still worth keeping: it is the list that made the
+repository something a stranger can clone and reproduce. Every claim
+below is either checked by CI or marked as not done - nothing is ticked
+on the strength of having been written.
 
 | Item | State | Where it is checked |
 | --- | --- | --- |
 | Public GitHub repo with a README: four commands and the results table at the top | done | [README.md](README.md) |
 | `docker compose up` works on a fresh machine | **done, and observed passing** | the `docker` job in [ci.yml](.github/workflows/ci.yml) builds the image, reconciles a batch in it, and curls both the API and the dashboard. It has never run on the laptop this was built on - no Docker daemon there - so a fresh machine is the only kind it has run on, and its runs are green |
-| `make eval` reproduces every number in the video | done | [eval/results/](eval/results/), rewritten by `make eval`; CI runs a smaller evaluation on every push and fails on a single wrong match |
+| `make eval` reproduces every number claimed anywhere in the repo | done | [eval/results/](eval/results/), rewritten by `make eval`; CI runs a smaller evaluation on every push and fails on a single wrong match |
 | Architecture diagram as an image in the repo | done | [docs/architecture.svg](docs/architecture.svg) |
 | Full exception list for the reported seeds committed | done | [eval/results/exceptions_medium_500.md](eval/results/exceptions_medium_500.md) and [exceptions_hard_500.md](eval/results/exceptions_hard_500.md), with every row in the matching `.csv` |
 | `DECISIONS.md` with each design choice and why | done | [DECISIONS.md](DECISIONS.md) |
-| 5-minute video, under the limit, captions on | **not done** | [VIDEO.md](VIDEO.md) holds the script, the shot list and the commands. Recording needs a person at a screen |
-| Application form filled in, with deadline and team size confirmed | **not done** | needs the Buildathon page, which this repository cannot read |
+| 5-minute video, under the limit, captions on | **not done**, and optional now | [VIDEO.md](VIDEO.md) holds the script, the shot list and the commands. Recording needs a person at a screen; with no entry to make, it is worth doing only as a walkthrough |
+| Application form filled in, with deadline and team size confirmed | not applicable | this is a personal project, not an entry |
 
-## What a judge should run
+## What anyone cloning this should run
 
 ```bash
 docker compose up -d            # API on :8000 (docs at /docs), dashboard on :8501
