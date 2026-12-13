@@ -723,9 +723,11 @@ answer key's verdict beside each unknown.
   was. There is no run history to browse, and no per-user login: this is
   a reconciliation engine with screens on it, not a product.
 - The Docker image has been built and exercised by CI, not on the laptop
-  this was written on - there is no Docker daemon there. If
-  `docker compose up` fails for you, the `docker` job in CI is the
-  reference for what it should do.
+  this was written on - there is no Docker daemon there. That job builds
+  the image, reconciles a batch inside it, and curls both the API and the
+  dashboard, and it passes; a fresh machine is the only kind it has run
+  on. If `docker compose up` fails for you, that job is the reference for
+  what it should do.
 
 ## Honest reporting
 

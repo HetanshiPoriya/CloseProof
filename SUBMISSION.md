@@ -7,7 +7,7 @@ been written.
 | Item | State | Where it is checked |
 | --- | --- | --- |
 | Public GitHub repo with a README: four commands and the results table at the top | done | [README.md](README.md) |
-| `docker compose up` works on a fresh machine | written, and checked on a fresh machine by CI | the `docker` job in [ci.yml](.github/workflows/ci.yml) builds the image, reconciles a batch in it, and curls both the API and the dashboard. It has not been run on the laptop this was built on: no Docker daemon there |
+| `docker compose up` works on a fresh machine | **done, and observed passing** | the `docker` job in [ci.yml](.github/workflows/ci.yml) builds the image, reconciles a batch in it, and curls both the API and the dashboard. It has never run on the laptop this was built on - no Docker daemon there - so a fresh machine is the only kind it has run on, and its runs are green |
 | `make eval` reproduces every number in the video | done | [eval/results/](eval/results/), rewritten by `make eval`; CI runs a smaller evaluation on every push and fails on a single wrong match |
 | Architecture diagram as an image in the repo | done | [docs/architecture.svg](docs/architecture.svg) |
 | Full exception list for the reported seeds committed | done | [eval/results/exceptions_medium_500.md](eval/results/exceptions_medium_500.md) and [exceptions_hard_500.md](eval/results/exceptions_hard_500.md), with every row in the matching `.csv` |
